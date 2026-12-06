@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS leads (
   address       TEXT,
   phone         TEXT,
   website       TEXT,
+  website_kind  TEXT CHECK (website_kind IN ('none','social','own')),
+  maps_url      TEXT,
   rating        REAL,
   rating_count  INTEGER,
   contact_email TEXT,                          -- only found on website/imprint, never guessed
@@ -18,6 +20,8 @@ CREATE TABLE IF NOT EXISTS leads (
   status        TEXT NOT NULL DEFAULT 'gefunden'
     CHECK (status IN ('gefunden','analysiert','vorschau_gebaut','entwurf','gesendet',
                       'geantwortet','bezahlt','live','uebergeben','abgemeldet','kein_interesse','verworfen')),
+  next_action_at TEXT,                         -- e.g. follow-up due date
+  notes         TEXT,
   places_fetched_at TEXT,                      -- to enforce cache expiry of Places content
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))

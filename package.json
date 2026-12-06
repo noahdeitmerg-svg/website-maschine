@@ -2,8 +2,17 @@
   "name": "website-maschine",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "db:init": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/init-db.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "lighthouse": "^13.7.0",
+    "stripe": "^23.2.0",
+    "tailwindcss": "^4.3.5"
   }
 }
