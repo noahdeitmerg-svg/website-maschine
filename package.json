@@ -19,6 +19,7 @@
     "finalize": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/finalize.ts",
     "purge": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/purge.ts",
     "daily": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/daily.ts",
+    "server": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/server.ts",
     "dashboard": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/dashboard.ts",
     "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/demo-all.ts",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",

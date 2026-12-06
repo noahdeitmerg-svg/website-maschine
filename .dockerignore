@@ -1,0 +1,11 @@
+node_modules
+.env
+data/*.db
+data/runs
+sites/*/
+templates/demo/*/dist
+templates/demo/*/check
+templates/.astro
+.wrangler
+*.bundle
+*.zip

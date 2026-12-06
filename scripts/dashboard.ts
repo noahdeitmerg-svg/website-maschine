@@ -1,6 +1,8 @@
 // Local dashboard: pipeline, costs, revenue, and the approval queue (Phase 1: a human clicks "send").
 // Usage: npm run dashboard  -> http://127.0.0.1:4321  (only reachable from this computer)
+// On a server: DASHBOARD_HOST=0.0.0.0 + DASHBOARD_PASSWORD (required then; basic auth, put HTTPS in front).
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { timingSafeEqual, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { config, ROOT } from './lib/config.ts';
@@ -11,6 +13,22 @@ import { escapeHtml as e } from './lib/util.ts';
 
 const db = openDb();
 const PORT = Number(process.env.DASHBOARD_PORT ?? 4321);
+const HOST = process.env.DASHBOARD_HOST || '127.0.0.1';
+const LOCAL = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
+const USER = process.env.DASHBOARD_USER || 'team';
+const PASSWORD = process.env.DASHBOARD_PASSWORD ?? '';
+if (!LOCAL && PASSWORD.length < 12) {
+  console.error('DASHBOARD_HOST is public: set DASHBOARD_PASSWORD (min. 12 characters) in .env.');
+  process.exit(1);
+}
+const digest = (v: string) => createHash('sha256').update(v).digest();
+function authorized(req: IncomingMessage): boolean {
+  if (!PASSWORD) return true;
+  const h = req.headers.authorization ?? '';
+  if (!h.startsWith('Basic ')) return false;
+  const given = Buffer.from(h.slice(6), 'base64').toString('utf8');
+  return timingSafeEqual(digest(given), digest(`${USER}:${PASSWORD}`));
+}
 const PLACES_COST = Number(process.env.PLACES_COST_PER_CALL_USD ?? 0.04);
 const STATUSES = ['gefunden', 'analysiert', 'vorschau_gebaut', 'entwurf', 'gesendet', 'geantwortet', 'bezahlt', 'live', 'uebergeben', 'abgemeldet', 'kein_interesse', 'verworfen'];
 
@@ -116,11 +134,14 @@ function redirect(res: ServerResponse, to: string, flash?: string) {
 
 createServer(async (req, res) => {
   try {
+    if (!authorized(req)) return res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Website-Maschine", charset="UTF-8"' }).end('login required');
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
     if (req.method === 'POST') {
-      // only accept form posts from this dashboard itself
+      // only accept form posts from this dashboard itself (http locally, https behind a proxy)
       const origin = req.headers.origin ?? '';
-      if (origin && origin !== `http://${req.headers.host}`) return res.writeHead(403).end('forbidden');
+      let originHost = '';
+      try { originHost = origin ? new URL(origin).host : ''; } catch { originHost = 'invalid'; }
+      if (origin && originHost !== req.headers.host) return res.writeHead(403).end('forbidden');
       const f = await body(req);
       const id = Number(f.get('id'));
       if (url.pathname === '/approve') {
@@ -168,6 +189,7 @@ createServer(async (req, res) => {
     if (!view) return res.writeHead(404).end('not found');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page(view(), url.searchParams.get('f') ?? ''));
   } catch (err) {
-    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(String((err as Error).stack));
+    console.error(err);
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(LOCAL ? String((err as Error).stack) : 'Fehler – siehe Server-Log');
   }
-}).listen(PORT, '127.0.0.1', () => console.log(`Dashboard: http://127.0.0.1:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`Dashboard: http://${HOST}:${PORT}${PASSWORD ? ' (Login aktiv)' : ''}`));

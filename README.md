@@ -25,7 +25,9 @@ Leads finden → Analyse/Score → Briefing → Vorschau (Cloudflare) → Mail-E
 9. Testen ohne echte Schlüssel: `npm test` (muss grün sein), `npm run demo` (Beispiel-Website in `templates/demo/dist`).
 10. Erster echter Lauf: `npm run daily -- --git`, dann `npm run dashboard` → http://127.0.0.1:4321 → „Freigabe“ → Mails lesen, freigeben, senden.
 
-Täglich automatisch: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd /pfad/website-maschine && npm run daily -- --git >> data/runs/cron.log 2>&1`; Windows: Aufgabenplanung → „npm run daily -- --git“ im Repo-Ordner.
+**24/7 auf einem Server (empfohlen):** siehe [docs/server.md](docs/server.md) – `docker compose up -d --build`, Dashboard mit Login von überall.
+
+Täglich automatisch am eigenen PC: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd /pfad/website-maschine && npm run daily -- --git >> data/runs/cron.log 2>&1`; Windows: Aufgabenplanung → „npm run daily -- --git“ im Repo-Ordner.
 
 ## Befehle
 
@@ -42,6 +44,7 @@ Täglich automatisch: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd /pfad/website-
 | `npm run purge` | Vorschauen > 30 Tage löschen, Google-Cache leeren |
 | `npm run daily` | Alles oben in Reihenfolge, mit Tageslimits |
 | `npm run dashboard` | Übersicht + Freigabe im Browser |
+| `npm run server` | Dashboard + Zeitplan 24/7 (für den Server) |
 | `npm run new-site -- --name "X" --city Recife` | Einen Laden anlegen (Basis für den Skill unten) |
 
 Mit Claude Code geht alles auch per Satz: „finde 20 Cafés in Boa Viagem“, „zeig mir die Entwürfe“, „Bistrô X hat bezahlt, mach fertig“ – die Skills in `.claude/skills/` übernehmen.

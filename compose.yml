@@ -1,0 +1,25 @@
+# docker compose up -d --build   → läuft 24/7, startet nach Neustart des Servers automatisch.
+services:
+  maschine:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DASHBOARD_HOST: 0.0.0.0
+      GIT_AUTHOR_NAME: website-maschine
+      GIT_AUTHOR_EMAIL: server@localhost
+      GIT_COMMITTER_NAME: website-maschine
+      GIT_COMMITTER_EMAIL: server@localhost
+    volumes:
+      - .:/app                 # the git checkout itself: data/, sites/, shared lists stay on the server
+      - /app/node_modules      # keep the image's dependencies
+      - ~/.ssh:/root/.ssh:ro   # deploy key for `git pull/push` of the shared lists
+    expose: ["4321"]
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DASHBOARD_DOMAIN:?DASHBOARD_DOMAIN in .env setzen} --to maschine:4321
+    volumes: [caddy:/data]
+volumes:
+  caddy:
