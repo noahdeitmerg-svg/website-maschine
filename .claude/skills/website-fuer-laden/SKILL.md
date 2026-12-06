@@ -31,7 +31,7 @@ Each question must stand alone (Noah may only see the dialog). Put the recommend
 2. **Bilder** – say in the question how many usable photos were found on their website. Options:
    - "Ihre Fotos – Laden hat zugestimmt": public preview with their photos. Noah writes who agreed and how under Other, or in the option's follow-up.
    - "Ihre Fotos – nur zum Zeigen vor Ort": built with `--local`, no link, never deployed.
-   - "KI-Beispielbilder (Higgsfield)": public, each image labelled "Imagem ilustrativa (IA)". Say in the description that it costs credits.
+   - "Beispielfotos (KI oder Stock)": public, each image labelled. Higgsfield is used if it has credits, otherwise free stock photos from Pexels/Pixabay (licence allows commercial use).
    - "Ohne Fotos": typographic design.
    Recommend "nur zum Zeigen vor Ort" when photos were found and nothing is known about consent, otherwise "Ohne Fotos".
    Colour: use the brand colour `images.accent` from their site if it is suitable, otherwise the category default. Do not ask about colour; Noah can say "andere Farbe" afterwards.
@@ -45,7 +45,12 @@ Edit `sites/<slug>/brief.json` (schema: `scripts/lib/brief.ts`):
 - `images` from answer 2 (schema `Images` in `scripts/lib/brief.ts`):
   - **their photos**: `{ hero, gallery: [...], source: "website", alt: { "/img/site-01.webp": "short own description" } }`. Put the best photo first: editorial uses photos 1–3 as the big tiles, the other layouts use photo 1 as hero, and the rest goes into the gallery (max 6).
   - **consent given**: add `consent: { by: "<who, e.g. Dono via WhatsApp>", at: "<YYYY-MM-DD>", how: "<how>" }`. Never invent consent. If Noah did not say who agreed, treat it as "nur vor Ort".
-  - **AI images (Higgsfield)**: call `mcp__Higgsfield__balance`. If credits are 0, say so and fall back to "Ohne Fotos". Otherwise:
+  - **Stock (when Higgsfield has 0 credits)**: needs `PEXELS_API_KEY` or `PIXABAY_API_KEY` in `.env`.
+    - Run `npm run stock -- --slug <slug> --query "<english search, e.g. seafood restaurant interior>" --count 4 [--orientation portrait]`.
+    - Look at each `public/img/stock-*.webp` and delete unsuitable ones: visible brands/logos, other shops' signs, close-up faces, anything that pretends to be this shop's own dish.
+    - Set `images: { hero, gallery, source: "stock", credits: [{file, author, url, provider}] }`. The site labels each photo "Foto ilustrativa" and credits the authors in the footer.
+    - No key → "Ohne Fotos" and tell Noah the free key would help.
+  - **AI images (Higgsfield)**: call `mcp__Higgsfield__balance`. If credits are 0, use stock (above). Otherwise:
     - Generate max 4 images with `mcp__Higgsfield__generate_image` (model auto; editorial/arch 4:5, bold/split 3:2). Prompts are realistic photo style matching the category and city, with no text, no logos, no recognisable faces and no real brand.
     - Download them with curl into `sites/<slug>/ai-raw/` and run `npm run images -- --slug <slug> --import sites/<slug>/ai-raw --prefix ai`.
     - Set `source: "ai"`. The template labels every AI image automatically.

@@ -48,6 +48,7 @@ Täglich automatisch am eigenen PC: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd 
 | `npm run dashboard` | Übersicht + Freigabe im Browser |
 | `npm run server` | Dashboard + Zeitplan 24/7 (für den Server) |
 | `npm run images -- --slug x` | Fotos + Markenfarbe von der bisherigen Website holen |
+| `npm run stock -- --slug x --query "..."` | Kostenlose Stockfotos (Pexels/Pixabay), wenn Higgsfield leer ist |
 | `npm run new-site -- --name "X" --city Recife` | Einen Laden anlegen (Basis für den Skill unten) |
 
 Mit Claude Code geht alles auch per Satz: „finde 20 Cafés in Boa Viagem“, „zeig mir die Entwürfe“, „Bistrô X hat bezahlt, mach fertig“ – die Skills in `.claude/skills/` übernehmen.

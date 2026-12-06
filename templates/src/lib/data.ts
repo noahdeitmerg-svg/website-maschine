@@ -40,6 +40,9 @@ export const closing = isFood ? { title: s.closingTitle, text: s.closingText }
 /** All photos in display order (hero first, no duplicates). Layouts take what they need from the front. */
 export const photos: string[] = [...new Set([brief.images?.hero, ...(brief.images?.gallery ?? [])].filter((x): x is string => !!x))];
 export const aiImages = !!brief.images && (brief.images.source === 'ai' || (!!brief.images.aiGenerated && !brief.images.source));
+export const stockImages = brief.images?.source === 'stock';
+/** Label shown on every photo that is not the business's own (rule 4). */
+export const imageLabel = aiImages ? s.aiLabel : stockImages ? s.stockLabel : undefined;
 export const altFor = (src: string) => brief.images?.alt?.[src] ?? '';
 const publicDir = join(dirname(import.meta.env.BRIEF_PATH), 'public');
 /** srcset with the 800w variant written by scripts/images.ts, if present. */

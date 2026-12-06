@@ -1,5 +1,5 @@
 ---
-import { brief, s, isPreview, maker, telHref, isFood, aiImages } from '../lib/data';
+import { brief, s, isPreview, maker, telHref, isFood, aiImages, stockImages } from '../lib/data';
 const year = new Date().getFullYear();
 const socials = Object.entries(brief.socials ?? {}).filter(([, v]) => v) as [string, string][];
 const label: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', ifood: 'iFood', tiktok: 'TikTok' };
@@ -27,6 +27,7 @@ const label: Record<string, string> = { instagram: 'Instagram', facebook: 'Faceb
     <div class="wrap flex flex-col gap-2 py-6 text-xs text-deep-ink/55 md:flex-row md:justify-between">
       <p>© {year} {brief.legal?.legalName ?? brief.name}. {s.rights}{brief.legal?.taxId && ` · ${brief.lang === 'pt-BR' ? 'CNPJ' : 'Tax ID'} ${brief.legal.taxId}`}</p>
       {aiImages && <p>{s.aiImages}</p>}
+      {stockImages && brief.images?.credits?.length ? <p>{s.stockCredit}: {brief.images.credits.map((c, i) => <>{i ? ', ' : ''}<a class="underline" href={c.url} rel="noopener">{c.author}</a></>)} ({[...new Set(brief.images.credits.map((c) => c.provider))].join(' / ')})</p> : null}
       {maker.url ? <p>{s.previewBy} <a class="underline" href={maker.url}>{maker.name}</a></p> : <p>{s.previewBy} {maker.name}</p>}
     </div>
   </div>

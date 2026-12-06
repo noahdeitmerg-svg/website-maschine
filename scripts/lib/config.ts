@@ -15,6 +15,7 @@ export const config = {
   owner: str('OWNER', 'noah'),
   market: str('MARKET', 'BR') as 'BR' | 'US' | 'DE',
   placesKey: str('GOOGLE_PLACES_API_KEY'),
+  stock: { pexels: str('PEXELS_API_KEY'), pixabay: str('PIXABAY_API_KEY') },
   caps: {
     places: num('PLACES_MAX_CALLS_PER_DAY', 200),
     leads: num('MAX_LEADS_PER_DAY', 30),

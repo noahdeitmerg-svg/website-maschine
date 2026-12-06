@@ -42,7 +42,9 @@ export type Images = {
   // where the pictures come from – decides where they may be shown (rule 4):
   // website/customer = the business's own photos → need consent before anything is published
   // ai = generated examples → allowed in previews, always labelled on the image
-  source?: 'website' | 'customer' | 'ai';
+  // stock = free-licence photos (Pexels/Pixabay) – allowed in previews, labelled as illustrative, credited in the footer
+  source?: 'website' | 'customer' | 'ai' | 'stock';
+  credits?: { file: string; author: string; url: string; provider: 'Pexels' | 'Pixabay' }[];
   aiGenerated?: boolean;           // legacy flag, same as source: 'ai'
   consent?: { by: string; at: string; how: string }; // who agreed, when (ISO date), how (e.g. "WhatsApp an Noah")
 };
@@ -51,7 +53,7 @@ export type Images = {
 export function usesOwnerImages(b: Partial<Brief>): boolean {
   const i = b.images;
   if (!i || (!i.hero && !i.gallery?.length)) return false;
-  return !(i.source === 'ai' || (i.aiGenerated && !i.source));
+  return !(i.source === 'ai' || i.source === 'stock' || (i.aiGenerated && !i.source));
 }
 
 /** Owner photos without recorded consent may only be built locally (shown in person), never deployed. */

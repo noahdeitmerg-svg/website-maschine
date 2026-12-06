@@ -25,6 +25,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "typecheck": "tsc --noEmit -p .",
     "images": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/images.ts",
+    "stock": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/stock.ts",
     "new-site": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/new-site.ts"
   },
   "dependencies": {

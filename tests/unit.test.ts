@@ -87,3 +87,14 @@ test('owner photos need consent before publishing (rule 4)', () => {
   assert.deepEqual(validateBrief({ ...own, images: { ...own.images, consent: { by: 'Dono via WhatsApp', at: '2026-12-06', how: 'WhatsApp' } } }), []);
   assert.deepEqual(validateBrief({ ...base, images: { hero: '/img/ai-01.webp', source: 'ai' } }), []);
 });
+
+test('stock search parses Pexels/Pixabay and stock photos need no consent', async () => {
+  const { parsePexels, parsePixabay } = await import('../scripts/stock.ts');
+  const px = parsePexels({ photos: [{ url: 'https://www.pexels.com/photo/1', photographer: 'Ana', width: 4000, height: 3000, alt: 'mesa', src: { large2x: 'https://images.pexels.com/1.jpg' } }] });
+  assert.equal(px[0].author, 'Ana'); assert.equal(px[0].provider, 'Pexels');
+  const pb = parsePixabay({ hits: [{ pageURL: 'https://pixabay.com/p/2', user: 'Bo', imageWidth: 3000, imageHeight: 2000, tags: 'coffee', largeImageURL: 'https://pixabay.com/2.jpg' }] });
+  assert.equal(pb[0].download, 'https://pixabay.com/2.jpg');
+  const b = { slug: 'x', mode: 'preview', lang: 'pt-BR', category: 'cafe', name: 'X', tagline: 't', intro: 'i', highlights: [], sources: {},
+    images: { hero: '/img/stock-01.webp', source: 'stock', credits: [{ file: '/img/stock-01.webp', author: 'Ana', url: 'https://www.pexels.com/photo/1', provider: 'Pexels' }] } } as Partial<Brief>;
+  assert.deepEqual(validateBrief(b), []);
+});

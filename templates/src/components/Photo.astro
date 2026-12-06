@@ -1,10 +1,10 @@
 ---
 // One photo: responsive srcset (from scripts/images.ts) + visible "AI example" label when the images are generated (rule 4).
-import { aiImages, altFor, s, srcsetFor } from '../lib/data';
+import { altFor, imageLabel, srcsetFor } from '../lib/data';
 interface Props { src: string; class?: string; sizes?: string; eager?: boolean; width?: number; height?: number; alt?: string }
 const { src, class: cls = 'absolute inset-0 h-full w-full object-cover', sizes = '(min-width: 768px) 50vw, 100vw', eager = false, width = 1600, height = 1200, alt } = Astro.props;
 const srcset = srcsetFor(src, width);
 ---
 <img src={src} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt ?? altFor(src)} width={width} height={height}
   loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" class={cls} />
-{aiImages && <span class="pointer-events-none absolute left-2 top-2 z-[1] rounded-full bg-black/65 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white">{s.aiLabel}</span>}
+{imageLabel && <span class="pointer-events-none absolute left-2 top-2 z-[1] rounded-full bg-black/65 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white">{imageLabel}</span>}

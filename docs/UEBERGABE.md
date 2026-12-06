@@ -20,7 +20,7 @@ You take over the Website-Maschine (this repo, read CLAUDE.md first). The previo
 
 **Open / needs Noah (he enters values himself in `.env`, never in chat):**
 - `GOOGLE_PLACES_API_KEY`, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`, mail (Graph or Gmail), Stripe keys + payment links, `BUSINESS_NAME`/`BUSINESS_ADDRESS`. Steps are in the README.
-- Higgsfield has 0 credits. AI images only after a top-up.
+- Higgsfield has 0 credits → fallback is free stock photos (`npm run stock`, Pexels/Pixabay). Noah should create a free `PEXELS_API_KEY` (pexels.com/api) and enter it in `.env`. Never use random images from the web (copyright).
 - 24/7 server: not rented yet (`docs/server.md`).
 
 **Speak German with Noah: short, simple, results only. He is not a developer.**
