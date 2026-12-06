@@ -1,15 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import HeroEditorial from '../components/HeroEditorial.astro';
+import HeroSplit from '../components/HeroSplit.astro';
+import HeroBold from '../components/HeroBold.astro';
+import Statement from '../components/Statement.astro';
 import Highlights from '../components/Highlights.astro';
 import Menu from '../components/Menu.astro';
+import Steps from '../components/Steps.astro';
+import Faq from '../components/Faq.astro';
 import HoursMap from '../components/HoursMap.astro';
 import Closing from '../components/Closing.astro';
+import { theme } from '../lib/data';
+const L = theme.layout;
 ---
 <Layout>
-  <Hero />
-  <Highlights />
-  <Menu limit={8} />
-  <HoursMap />
-  <Closing />
+  {L === 'editorial' && <><HeroEditorial /><Statement /><Menu limit={8} /><Highlights /><HoursMap /><Closing /></>}
+  {L === 'arch' && <><Hero /><Highlights /><Menu limit={8} /><HoursMap /><Closing /></>}
+  {L === 'split' && <><HeroSplit /><Menu limit={8} /><Highlights /><Faq /><HoursMap /><Closing /></>}
+  {L === 'bold' && <><HeroBold /><Menu limit={9} /><Steps /><Faq /><HoursMap /><Closing /></>}
 </Layout>

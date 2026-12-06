@@ -9,9 +9,19 @@ const shown = sections.map((sec) => {
   left -= items.length;
   return { ...sec, items };
 }).filter((sec) => sec.items.length);
-const placeholder = isFood
-  ? [['Entrada da casa', '—'], ['Prato principal', '—'], ['Sobremesa', '—'], ['Bebidas', '—']]
-  : [['Serviço 1', '—'], ['Serviço 2', '—'], ['Serviço 3', '—']];
+const PH: Record<string, string[]> = {
+  restaurant: ['Entradas', 'Pratos principais', 'Sobremesas', 'Bebidas'],
+  bar: ['Drinks da casa', 'Cervejas', 'Petiscos', 'Sem álcool'],
+  cafe: ['Cafés', 'Doces da casa', 'Salgados', 'Bebidas geladas'],
+  bakery: ['Pães', 'Bolos', 'Salgados', 'Encomendas'],
+  salon: ['Corte', 'Coloração', 'Tratamentos', 'Unhas'],
+  clinic: ['Consulta', 'Exames', 'Tratamentos', 'Retorno'],
+  workshop: ['Revisão', 'Freios e suspensão', 'Elétrica', 'Diagnóstico'],
+  trades: ['Instalação', 'Manutenção', 'Reparos', 'Emergências'],
+  shop: ['Novidades', 'Mais vendidos', 'Presentes', 'Encomendas'],
+};
+const priced = shown.some((sec) => sec.items.some((i) => i.price));
+const placeholder = (PH[brief.category] ?? PH.restaurant).map((n) => [n, '—']);
 ---
 <section id="cardapio" class="wrap py-20 md:py-28">
   {showHeader && (
@@ -23,7 +33,16 @@ const placeholder = isFood
       {limit && sections.length > 0 && <a href="/cardapio/" class="btn-ghost">{s.menuAll} →</a>}
     </div>
   )}
-  {shown.length > 0 ? (
+  {shown.length > 0 && !priced ? (
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {shown.flatMap((sec) => sec.items).map((it, i) => (
+        <li class="reveal card group flex items-start gap-4 p-6 transition hover:-translate-y-0.5 hover:border-accent/40" style={`transition-delay:${(i % 3) * 70}ms`}>
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-brand bg-accent/10 font-display text-lg text-accent">{String(i + 1).padStart(2, '0')}</span>
+          <span><span class="block text-lg font-semibold leading-snug">{it.name}</span>{it.desc && <span class="mt-1 block text-sm text-muted">{it.desc}</span>}</span>
+        </li>
+      ))}
+    </ul>
+  ) : shown.length > 0 ? (
     <div class="mt-12 grid gap-x-16 gap-y-14 md:grid-cols-2">
       {shown.map((sec) => (
         <div class="reveal">

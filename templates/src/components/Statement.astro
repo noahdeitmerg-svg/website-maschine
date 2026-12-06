@@ -1,0 +1,16 @@
+---
+// Large centered statement (editorial layouts) – uses the business's "about" text.
+import { brief } from '../lib/data';
+const text = brief.about;
+---
+{text && (
+  <section class="border-t border-line">
+    <div class="wrap reveal py-20 text-center md:py-28">
+      <span class="font-display text-6xl leading-none text-accent/60" aria-hidden="true">“</span>
+      <p class="mx-auto -mt-4 max-w-3xl font-display text-[clamp(1.5rem,3.2vw,2.4rem)] leading-snug">{text}</p>
+      <div class="mx-auto mt-10 flex w-24 items-center gap-2 text-accent" aria-hidden="true">
+        <span class="h-px flex-1 bg-current"></span><span class="h-1 w-1 rotate-45 bg-current"></span><span class="h-px flex-1 bg-current"></span>
+      </div>
+    </div>
+  </section>
+)}

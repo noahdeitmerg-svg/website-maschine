@@ -20,7 +20,7 @@
     "purge": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/purge.ts",
     "daily": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/daily.ts",
     "dashboard": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/dashboard.ts",
-    "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-site.ts --brief templates/demo/brief.json",
+    "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/demo-all.ts",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "typecheck": "tsc --noEmit -p ."
   },

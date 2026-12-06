@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { dirname, resolve } from 'node:path';
 
-const brief = process.env.BRIEF ? resolve(process.env.BRIEF) : resolve('templates/demo/brief.json');
+const brief = process.env.BRIEF ? resolve(process.env.BRIEF) : resolve('templates/demo/restaurant/brief.json');
 const siteDir = dirname(brief);
 
 export default defineConfig({

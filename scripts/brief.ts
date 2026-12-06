@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { config, ROOT } from './lib/config.ts';
 import { openDb, getLead, type Lead } from './lib/db.ts';
 import { toCategory, validateBrief, type Brief, type Lang } from './lib/brief.ts';
-import { defaultCopy } from './lib/copy.ts';
+import { defaultCopy, defaultSteps } from './lib/copy.ts';
 import { arg } from './lib/util.ts';
 
 type Raw = { socials: string[]; pages: { url: string; title: string; text: string }[] };
@@ -63,6 +63,8 @@ export function draftBrief(lead: Lead): Brief {
     const key = /instagram/.test(host) ? 'instagram' : /facebook|fb\.com/.test(host) ? 'facebook' : /ifood/.test(host) ? 'ifood' : undefined;
     if (key) { b.socials = { ...(b.socials ?? {}), [key]: lead.website }; sources.socials = 'Google Places (cache)'; }
   }
+  const steps = defaultSteps(category, lang);
+  if (steps) { b.steps = steps; sources.steps = 'own copy'; }
   b.booking = b.whatsapp ? { kind: 'whatsapp' } : b.phone ? { kind: 'phone' } : { kind: 'form' };
   if (lead.contact_email) { b.email = lead.contact_email; sources.email = lead.email_source ?? 'website'; }
   return b;

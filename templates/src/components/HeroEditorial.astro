@@ -1,0 +1,47 @@
+---
+// Editorial hero (restaurants, bars): centered wordmark + three framed tiles – the pattern great
+// restaurant sites use (big image cards with a framed label) adapted to work with or without photos.
+import { brief, theme, s, ctaLabel, bookingHref, isFood } from '../lib/data';
+import Motif from './Motif.astro';
+const g = brief.images?.gallery ?? [];
+const tiles = [
+  { href: '/cardapio/', title: isFood ? s.nav.menu : s.nav.services, sub: brief.lang === 'pt-BR' ? 'Pratos, bebidas e preços' : brief.lang === 'de' ? 'Gerichte & Preise' : 'Dishes, drinks & prices', img: g[0], tone: 'bg-deep text-deep-ink', num: 'I' },
+  { href: bookingHref(), title: ctaLabel, sub: brief.whatsapp ? (brief.lang === 'pt-BR' ? 'Em segundos pelo WhatsApp' : 'In seconds via WhatsApp') : (brief.lang === 'pt-BR' ? 'Ligue e garanta sua mesa' : 'Call to book'), img: g[1], tone: 'bg-accent text-accent-ink', num: 'II' },
+  { href: '/#horarios', title: s.findUs, sub: brief.address?.split(/[–-]/)[0]?.trim() ?? s.hoursTitle, img: g[2], tone: 'bg-ink text-bg', num: 'III' },
+];
+---
+<section class="relative">
+  <div class="wrap pb-14 pt-14 text-center md:pb-20 md:pt-24">
+    {brief.city && <p class="eyebrow !tracking-[0.32em]">{brief.city}</p>}
+    <div class="mx-auto mt-6 flex max-w-xs items-center gap-3 text-accent" aria-hidden="true">
+      <span class="h-px flex-1 bg-current opacity-50"></span><span class="h-1.5 w-1.5 rotate-45 bg-current"></span><span class="h-px flex-1 bg-current opacity-50"></span>
+    </div>
+    <h1 class="mt-6 font-display text-[clamp(2.5rem,8vw,6rem)] uppercase leading-[0.95] !tracking-[0.04em]">{brief.name}</h1>
+    <p class="display-em mx-auto mt-6 max-w-2xl font-display text-2xl text-accent md:text-[2rem] md:leading-snug">{brief.tagline}</p>
+    <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted">{brief.intro}</p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+      <a href={bookingHref()} class="btn-accent">{ctaLabel}<span aria-hidden="true">→</span></a>
+      <a href="/cardapio/" class="btn-ghost">{isFood ? s.seeMenu : s.seeServices}</a>
+    </div>
+  </div>
+  <div class="wrap grid gap-4 pb-20 sm:grid-cols-3 md:gap-6 md:pb-28">
+    {tiles.map((t, i) => (
+      <a href={t.href} class:list={['group relative block aspect-[4/3] overflow-hidden rounded-[3px] sm:aspect-[4/5]', t.tone]}>
+        {t.img ? (
+          <img src={t.img} alt="" loading={i ? 'lazy' : 'eager'} width="600" height="750" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+        ) : (
+          <>
+            <Motif motif={theme.motif} class="absolute inset-0 h-full w-full opacity-[0.14]" />
+            <span class="display-em absolute inset-x-0 top-[18%] text-center font-display text-7xl opacity-90 md:text-8xl" aria-hidden="true">{t.num}</span>
+          </>
+        )}
+        <span class="absolute inset-x-4 bottom-4 border border-ink/80 bg-bg p-1 text-ink shadow-sm transition group-hover:-translate-y-1">
+          <span class="block border border-ink/30 px-4 py-3 text-center">
+            <span class="block text-[0.8rem] font-semibold uppercase tracking-[0.22em]">{t.title}</span>
+            <span class="display-em mt-1 block font-display text-[0.95rem] text-muted">{t.sub}</span>
+          </span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>

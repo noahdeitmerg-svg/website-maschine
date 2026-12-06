@@ -10,6 +10,9 @@ const pt = {
   contactTitle: 'Fale com a gente', contactIntro: 'Mande sua mensagem – respondemos o quanto antes.',
   form: { name: 'Seu nome', phone: 'Telefone / WhatsApp', date: 'Data', people: 'Pessoas', message: 'Mensagem', send: 'Enviar mensagem', consent: 'Ao enviar, você concorda com a nossa política de privacidade.' },
   closingTitle: 'Te esperamos', closingText: 'Reserve agora e garanta seu lugar.',
+  closingService: { title: 'Vamos marcar?', text: 'Agende seu horário em poucos segundos pelo WhatsApp.' },
+  closingQuote: { title: 'Precisa de um orçamento?', text: 'Mande uma mensagem com fotos – respondemos rápido.' },
+  closingShop: { title: 'Passa aqui', text: 'Pergunte pelo WhatsApp ou venha conhecer a loja.' },
   privacy: 'Política de privacidade', rights: 'Todos os direitos reservados.',
   previewBadge: (n: string) => `Prévia de site criada para ${n}`,
   previewNote: 'Esta é uma prévia não oficial. Imagens ilustrativas.',
@@ -18,6 +21,8 @@ const pt = {
   waBookingText: (n: string) => `Olá ${n}! Gostaria de reservar uma mesa.`,
   waContactText: (n: string) => `Olá ${n}!`,
   menuAll: 'Ver tudo',
+  howEyebrow: 'Simples assim', howTitle: 'Como funciona', faqTitle: 'Perguntas frequentes',
+  quoteTitle: 'Peça seu orçamento', quoteShort: 'Orçamento', quoteSub: 'Resposta rápida pelo WhatsApp.', quoteSend: 'Enviar pedido',
   findUs: 'Onde estamos',
   followUs: 'Siga',
 };
@@ -33,6 +38,9 @@ const en: typeof pt = {
   contactTitle: 'Get in touch', contactIntro: 'Send us a message – we reply as soon as we can.',
   form: { name: 'Your name', phone: 'Phone', date: 'Date', people: 'Guests', message: 'Message', send: 'Send message', consent: 'By sending you agree to our privacy policy.' },
   closingTitle: 'See you soon', closingText: 'Book now and save your spot.',
+  closingService: { title: 'Ready to book?', text: 'Pick a time in seconds via WhatsApp.' },
+  closingQuote: { title: 'Need a quote?', text: 'Send a message with photos – we reply fast.' },
+  closingShop: { title: 'Come by', text: 'Ask via WhatsApp or visit the shop.' },
   privacy: 'Privacy policy', rights: 'All rights reserved.',
   previewBadge: (n: string) => `Website preview made for ${n}`,
   previewNote: 'This is an unofficial preview. Illustrative images.',
@@ -41,6 +49,8 @@ const en: typeof pt = {
   waBookingText: (n: string) => `Hi ${n}! I'd like to book a table.`,
   waContactText: (n: string) => `Hi ${n}!`,
   menuAll: 'See all', findUs: 'Find us', followUs: 'Follow',
+  howEyebrow: 'Simple', howTitle: 'How it works', faqTitle: 'Questions',
+  quoteTitle: 'Get a quote', quoteShort: 'Quote', quoteSub: 'Quick answer via WhatsApp.', quoteSend: 'Send request',
 };
 
 const de: typeof pt = {
@@ -54,12 +64,17 @@ const de: typeof pt = {
   contactTitle: 'Kontakt', contactIntro: 'Schreiben Sie uns – wir melden uns schnell.',
   form: { name: 'Name', phone: 'Telefon', date: 'Datum', people: 'Personen', message: 'Nachricht', send: 'Absenden', consent: 'Mit dem Absenden stimmen Sie der Datenschutzerklärung zu.' },
   closingTitle: 'Bis bald', closingText: 'Jetzt reservieren.',
+  closingService: { title: 'Termin gefällig?', text: 'In Sekunden per WhatsApp buchen.' },
+  closingQuote: { title: 'Angebot gewünscht?', text: 'Schicken Sie Fotos – wir antworten schnell.' },
+  closingShop: { title: 'Schauen Sie vorbei', text: 'Fragen per WhatsApp oder direkt im Laden.' },
   privacy: 'Datenschutz', rights: 'Alle Rechte vorbehalten.',
   previewBadge: (n: string) => `Website-Vorschau für ${n}`,
   previewNote: 'Inoffizielle Vorschau. Beispielbilder.',
   previewBy: 'Erstellt von', aiImages: 'KI-generierte Beispielbilder',
   waBookingText: (n: string) => `Hallo ${n}, ich möchte einen Tisch reservieren.`,
   waContactText: (n: string) => `Hallo ${n}!`, menuAll: 'Alle ansehen', findUs: 'Anfahrt', followUs: 'Folgen',
+  howEyebrow: 'Einfach', howTitle: 'So funktioniert’s', faqTitle: 'Häufige Fragen',
+  quoteTitle: 'Angebot anfragen', quoteShort: 'Angebot', quoteSub: 'Schnelle Antwort per WhatsApp.', quoteSend: 'Anfrage senden',
 };
 
 export function t(lang: Lang) {

@@ -21,6 +21,8 @@ export type Brief = {
   hours?: { days: string; time: string }[];
   menu?: { section: string; items: { name: string; desc?: string; price?: string }[] }[];
   menuNote?: string;               // e.g. "Cardápio de exemplo – valores a confirmar"
+  faq?: { q: string; a: string }[];       // only real answers (from business or customer)
+  steps?: { title: string; text: string }[]; // "how it works" – our own copy, process only (no facts)
   socials?: { instagram?: string; facebook?: string; ifood?: string; tiktok?: string };
   booking?: { kind: 'whatsapp' | 'form' | 'phone' | 'url'; url?: string };
   mapQuery?: string;               // address string for the map facade

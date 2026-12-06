@@ -1,0 +1,22 @@
+---
+import { brief, s } from '../lib/data';
+const steps = brief.steps ?? [];
+---
+{steps.length > 0 && (
+  <section class="wrap py-20 md:py-28">
+    <div class="reveal max-w-xl">
+      <p class="eyebrow">{s.howEyebrow}</p>
+      <h2 class="mt-4 text-4xl md:text-5xl">{s.howTitle}</h2>
+    </div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-3">
+      {steps.slice(0, 3).map((st, i) => (
+        <li class="reveal card relative p-7 md:p-8" style={`transition-delay:${i * 90}ms`}>
+          <span class="grid h-11 w-11 place-items-center rounded-full bg-accent font-display text-lg text-accent-ink">{i + 1}</span>
+          <h3 class="mt-6 text-xl">{st.title}</h3>
+          <p class="mt-2 text-muted">{st.text}</p>
+          {i < 2 && <span class="absolute -right-4 top-1/2 hidden h-px w-8 bg-line md:block" aria-hidden="true"></span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

@@ -3,6 +3,7 @@
 import type { Category, Lang } from './brief.ts';
 
 type Copy = { tagline: string; intro: string; highlights: { title: string; text: string }[] };
+type Step = { title: string; text: string };
 
 const PT: Record<Category, Copy> = {
   restaurant: {
@@ -47,16 +48,16 @@ const PT: Record<Category, Copy> = {
     highlights: [
       { title: 'Agendamento fácil', text: 'Marque em segundos pelo WhatsApp.' },
       { title: 'Equipe experiente', text: 'Atendimento personalizado do começo ao fim.' },
-      { title: 'Produtos de qualidade', text: 'Marcas profissionais em todos os serviços.' },
+      { title: 'Ambiente acolhedor', text: 'Um momento só seu, sem correria.' },
     ],
   },
   workshop: {
     tagline: 'Seu carro em boas mãos',
     intro: 'Diagnóstico honesto, orçamento claro e serviço bem feito. Peça seu orçamento pelo WhatsApp.',
     highlights: [
-      { title: 'Orçamento transparente', text: 'Você sabe o que será feito antes de começar.' },
-      { title: 'Equipe técnica', text: 'Experiência com as principais marcas.' },
-      { title: 'Agilidade', text: 'Prazo combinado é prazo cumprido.' },
+      { title: 'Orçamento claro', text: 'Você sabe o que será feito antes de começar.' },
+      { title: 'Fale direto com a oficina', text: 'Tire dúvidas pelo WhatsApp, sem enrolação.' },
+      { title: 'Prazo combinado', text: 'Você recebe uma previsão antes de deixar o carro.' },
     ],
   },
   clinic: {
@@ -64,7 +65,7 @@ const PT: Record<Category, Copy> = {
     intro: 'Profissionais qualificados e um ambiente acolhedor. Veja as especialidades e agende sua consulta.',
     highlights: [
       { title: 'Agendamento simples', text: 'Marque pelo WhatsApp ou telefone.' },
-      { title: 'Equipe qualificada', text: 'Atendimento humano e atencioso.' },
+      { title: 'Atendimento humano', text: 'Tempo para ouvir e explicar com calma.' },
       { title: 'Localização fácil', text: 'Acesso prático no bairro.' },
     ],
   },
@@ -79,11 +80,11 @@ const PT: Record<Category, Copy> = {
   },
   trades: {
     tagline: 'Serviço bem feito, no prazo combinado',
-    intro: 'Atendimento rápido, preço justo e trabalho garantido. Peça seu orçamento sem compromisso.',
+    intro: 'Atendimento direto, preço combinado antes e trabalho bem feito. Peça seu orçamento sem compromisso.',
     highlights: [
-      { title: 'Orçamento grátis', text: 'Envie fotos pelo WhatsApp e receba um valor.' },
+      { title: 'Orçamento pelo WhatsApp', text: 'Envie fotos do serviço e receba um retorno.' },
       { title: 'Pontualidade', text: 'Chegamos no horário combinado.' },
-      { title: 'Garantia', text: 'Serviço com garantia por escrito.' },
+      { title: 'Na sua região', text: 'Atendimento no bairro e arredores.' },
     ],
   },
 };
@@ -101,4 +102,37 @@ const EN_RESTAURANT: Copy = {
 export function defaultCopy(category: Category, lang: Lang): Copy {
   if (lang === 'pt-BR') return PT[category] ?? PT.restaurant;
   return EN_RESTAURANT; // EN/DE copy per category: extend when those markets start
+}
+
+/** "How it works" – describes the contact process only, no facts about the business. */
+const STEPS_PT: Partial<Record<Category, Step[]>> = {
+  salon: [
+    { title: 'Chame no WhatsApp', text: 'Diga o serviço que você quer.' },
+    { title: 'Escolha o horário', text: 'Combinamos o melhor dia para você.' },
+    { title: 'É só vir', text: 'Chegue no horário e aproveite.' },
+  ],
+  clinic: [
+    { title: 'Entre em contato', text: 'Pelo WhatsApp ou telefone.' },
+    { title: 'Agende a consulta', text: 'Escolha dia e horário.' },
+    { title: 'Seja atendido', text: 'Com tempo e atenção.' },
+  ],
+  workshop: [
+    { title: 'Descreva o problema', text: 'Mande uma mensagem ou fotos pelo WhatsApp.' },
+    { title: 'Receba o orçamento', text: 'Você aprova antes de qualquer serviço.' },
+    { title: 'Retire o carro', text: 'No prazo combinado.' },
+  ],
+  trades: [
+    { title: 'Envie fotos', text: 'Mostre o serviço pelo WhatsApp.' },
+    { title: 'Receba o orçamento', text: 'Valor combinado antes de começar.' },
+    { title: 'Serviço feito', text: 'No dia e horário marcados.' },
+  ],
+  shop: [
+    { title: 'Escolha', text: 'Veja os produtos ou pergunte pelo WhatsApp.' },
+    { title: 'Reserve', text: 'Separamos para você.' },
+    { title: 'Retire ou receba', text: 'Como for melhor para você.' },
+  ],
+};
+
+export function defaultSteps(category: Category, lang: Lang): Step[] | undefined {
+  return lang === 'pt-BR' ? STEPS_PT[category] : undefined;
 }

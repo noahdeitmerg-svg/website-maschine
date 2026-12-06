@@ -1,0 +1,21 @@
+---
+import { brief, s } from '../lib/data';
+const faq = brief.faq ?? [];
+---
+{faq.length > 0 && (
+  <section class="border-t border-line bg-surface">
+    <div class="wrap grid gap-10 py-20 md:grid-cols-[1fr_1.6fr] md:py-28">
+      <div class="reveal"><p class="eyebrow">FAQ</p><h2 class="mt-4 text-4xl md:text-5xl">{s.faqTitle}</h2></div>
+      <div class="divide-y divide-line border-y border-line">
+        {faq.map((f) => (
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold">
+              {f.q}<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line transition group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="mt-3 max-w-2xl text-muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

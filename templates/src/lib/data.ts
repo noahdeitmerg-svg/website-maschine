@@ -16,6 +16,7 @@ export const routeHref = brief.mapQuery ? `https://www.google.com/maps/search/?a
 export const isFood = ['restaurant', 'cafe', 'bakery', 'bar'].includes(brief.category);
 
 export function bookingHref(): string | undefined {
+  if (theme.layout === 'bold') return '/#orcamento';
   const b = brief.booking?.kind;
   if (b === 'url' && brief.booking?.url) return brief.booking.url;
   if (b === 'whatsapp' && brief.whatsapp) return waHref(s.waBookingText(brief.name));
@@ -25,6 +26,12 @@ export function bookingHref(): string | undefined {
 
 /** Main call-to-action label per category. */
 export const ctaLabel = ['restaurant', 'bar'].includes(brief.category) ? s.book
-  : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order : s.bookGeneric;
+  : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order
+  : ['workshop', 'trades'].includes(brief.category) ? s.quoteTitle : s.bookGeneric;
 export const ctaShort = ['restaurant', 'bar'].includes(brief.category) ? s.bookShort
-  : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order : s.bookGeneric;
+  : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order
+  : ['workshop', 'trades'].includes(brief.category) ? s.quoteShort : s.bookGeneric;
+
+export const closing = isFood ? { title: s.closingTitle, text: s.closingText }
+  : ['workshop', 'trades'].includes(brief.category) ? s.closingQuote
+  : brief.category === 'shop' ? s.closingShop : s.closingService;

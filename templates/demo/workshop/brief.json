@@ -1,0 +1,90 @@
+{
+  "mode": "preview",
+  "lang": "pt-BR",
+  "slug": "demo-oficina",
+  "category": "workshop",
+  "name": "Oficina Ponte Nova",
+  "tagline": "Seu carro revisado, sem surpresa no orçamento",
+  "intro": "Mecânica geral, freios, suspensão e elétrica. Você aprova o valor antes de começarmos.",
+  "highlights": [
+    {
+      "title": "Orçamento claro",
+      "text": "Tudo explicado antes do serviço."
+    },
+    {
+      "title": "Fale direto com a oficina",
+      "text": "Fotos e dúvidas pelo WhatsApp."
+    },
+    {
+      "title": "Prazo combinado",
+      "text": "Previsão antes de deixar o carro."
+    }
+  ],
+  "address": "Av. Mascarenhas de Morais, 3000 – Imbiribeira, Recife – PE",
+  "city": "Imbiribeira · Recife",
+  "phone": "(81) 3333-0020",
+  "whatsapp": "5581999990020",
+  "hours": [
+    {
+      "days": "Seg – Sex",
+      "time": "8h – 18h"
+    },
+    {
+      "days": "Sábado",
+      "time": "8h – 12h"
+    }
+  ],
+  "menu": [
+    {
+      "section": "Serviços",
+      "items": [
+        {
+          "name": "Revisão completa"
+        },
+        {
+          "name": "Troca de óleo e filtros"
+        },
+        {
+          "name": "Freios"
+        },
+        {
+          "name": "Suspensão"
+        },
+        {
+          "name": "Elétrica e bateria"
+        },
+        {
+          "name": "Ar-condicionado"
+        }
+      ]
+    }
+  ],
+  "booking": {
+    "kind": "whatsapp"
+  },
+  "mapQuery": "Av. Mascarenhas de Morais, 3000, Recife - PE",
+  "steps": [
+    {
+      "title": "Descreva o problema",
+      "text": "Mande uma mensagem ou fotos pelo WhatsApp."
+    },
+    {
+      "title": "Receba o orçamento",
+      "text": "Você aprova antes de qualquer serviço."
+    },
+    {
+      "title": "Retire o carro",
+      "text": "No prazo combinado."
+    }
+  ],
+  "sources": {
+    "tagline": "own copy",
+    "intro": "own copy",
+    "highlights": "own copy",
+    "address": "demo",
+    "phone": "demo",
+    "hours": "demo",
+    "menu": "demo",
+    "steps": "own copy"
+  }
+}

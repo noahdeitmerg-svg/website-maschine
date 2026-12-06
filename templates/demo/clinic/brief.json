@@ -1,0 +1,80 @@
+{
+  "mode": "preview",
+  "lang": "pt-BR",
+  "slug": "demo-clinica",
+  "category": "clinic",
+  "name": "Clínica Sorriso Leve",
+  "tagline": "Odontologia com calma, do check-up ao sorriso novo",
+  "intro": "Consultas sem pressa, explicação clara de cada etapa e agendamento fácil pelo WhatsApp.",
+  "highlights": [
+    {
+      "title": "Agendamento simples",
+      "text": "WhatsApp ou telefone."
+    },
+    {
+      "title": "Atendimento humano",
+      "text": "Tempo para ouvir e explicar."
+    },
+    {
+      "title": "Perto de você",
+      "text": "No coração de Boa Viagem."
+    }
+  ],
+  "address": "R. Antônio Falcão, 800 – Boa Viagem, Recife – PE",
+  "city": "Boa Viagem · Recife",
+  "phone": "(81) 3333-0030",
+  "whatsapp": "5581999990030",
+  "hours": [
+    {
+      "days": "Seg – Sex",
+      "time": "8h – 19h"
+    }
+  ],
+  "menu": [
+    {
+      "section": "Tratamentos",
+      "items": [
+        {
+          "name": "Avaliação e limpeza"
+        },
+        {
+          "name": "Clareamento"
+        },
+        {
+          "name": "Restaurações"
+        },
+        {
+          "name": "Ortodontia"
+        }
+      ]
+    }
+  ],
+  "booking": {
+    "kind": "whatsapp"
+  },
+  "mapQuery": "R. Antônio Falcão, 800, Recife - PE",
+  "steps": [
+    {
+      "title": "Entre em contato",
+      "text": "Pelo WhatsApp ou telefone."
+    },
+    {
+      "title": "Agende a consulta",
+      "text": "Escolha dia e horário."
+    },
+    {
+      "title": "Seja atendido",
+      "text": "Com tempo e atenção."
+    }
+  ],
+  "sources": {
+    "tagline": "own copy",
+    "intro": "own copy",
+    "highlights": "own copy",
+    "address": "demo",
+    "phone": "demo",
+    "hours": "demo",
+    "menu": "demo",
+    "steps": "own copy"
+  }
+}

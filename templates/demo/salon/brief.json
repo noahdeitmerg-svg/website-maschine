@@ -1,0 +1,115 @@
+{
+  "mode": "preview",
+  "lang": "pt-BR",
+  "slug": "demo-salao",
+  "category": "salon",
+  "name": "Studio Maré",
+  "tagline": "Cabelo bonito, sem pressa e com hora marcada",
+  "intro": "Corte, cor e tratamentos com atenção do começo ao fim. Agende pelo WhatsApp em menos de um minuto.",
+  "highlights": [
+    {
+      "title": "Hora marcada",
+      "text": "Sem espera: seu horário é seu."
+    },
+    {
+      "title": "Consultoria de cor",
+      "text": "Conversamos antes de qualquer química."
+    },
+    {
+      "title": "Ambiente calmo",
+      "text": "Café, música baixa e tempo para você."
+    }
+  ],
+  "address": "R. Padre Carapuceiro, 500 – Boa Viagem, Recife – PE",
+  "city": "Boa Viagem · Recife",
+  "phone": "(81) 3333-0010",
+  "whatsapp": "5581999990010",
+  "hours": [
+    {
+      "days": "Ter – Sex",
+      "time": "9h – 19h"
+    },
+    {
+      "days": "Sábado",
+      "time": "8h – 16h"
+    }
+  ],
+  "menu": [
+    {
+      "section": "Cabelo",
+      "items": [
+        {
+          "name": "Corte feminino",
+          "desc": "Lavagem e finalização",
+          "price": "R$ 90"
+        },
+        {
+          "name": "Corte masculino",
+          "price": "R$ 50"
+        },
+        {
+          "name": "Escova",
+          "price": "R$ 60"
+        }
+      ]
+    },
+    {
+      "section": "Cor e tratamento",
+      "items": [
+        {
+          "name": "Coloração raiz",
+          "price": "R$ 150"
+        },
+        {
+          "name": "Mechas",
+          "desc": "A partir de",
+          "price": "R$ 350"
+        },
+        {
+          "name": "Hidratação",
+          "price": "R$ 80"
+        }
+      ]
+    }
+  ],
+  "menuNote": "Valores de exemplo – a confirmar.",
+  "booking": {
+    "kind": "whatsapp"
+  },
+  "mapQuery": "R. Padre Carapuceiro, 500, Recife - PE",
+  "steps": [
+    {
+      "title": "Chame no WhatsApp",
+      "text": "Diga o serviço que você quer."
+    },
+    {
+      "title": "Escolha o horário",
+      "text": "Combinamos o melhor dia para você."
+    },
+    {
+      "title": "É só vir",
+      "text": "Chegue no horário e aproveite."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Preciso agendar?",
+      "a": "Sim, trabalhamos com hora marcada para ninguém esperar."
+    },
+    {
+      "q": "Quais formas de pagamento?",
+      "a": "Pix, cartão de crédito e débito."
+    }
+  ],
+  "sources": {
+    "tagline": "own copy",
+    "intro": "own copy",
+    "highlights": "own copy",
+    "address": "demo",
+    "phone": "demo",
+    "hours": "demo",
+    "menu": "demo",
+    "steps": "own copy",
+    "faq": "demo"
+  }
+}

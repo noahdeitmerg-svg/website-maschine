@@ -1,5 +1,6 @@
 ---
-import { brief, s, isFood, bookingHref, ctaLabel, ctaShort } from '../lib/data';
+import { brief, s, isFood, bookingHref, ctaLabel, theme } from '../lib/data';
+const ed = theme.layout === 'editorial';
 const path = Astro.url.pathname;
 const links = [
   { href: '/cardapio/', label: isFood ? s.nav.menu : s.nav.services },
@@ -10,10 +11,10 @@ const links = [
 ---
 <header class="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur-md">
   <div class="wrap flex h-16 items-center justify-between gap-6 md:h-20">
-    <a href="/" class="font-display text-xl leading-none tracking-tight md:text-2xl" aria-label={brief.name}>
+    <a href="/" class:list={['font-display leading-none', ed ? 'text-lg uppercase tracking-[0.12em] md:text-xl' : 'text-xl tracking-tight md:text-2xl']} aria-label={brief.name}>
       {brief.name}
     </a>
-    <nav class="hidden items-center gap-8 text-sm font-medium text-ink/80 md:flex" aria-label="Menu">
+    <nav class:list={['hidden items-center gap-8 text-ink/80 md:flex', ed ? 'text-[0.72rem] font-semibold uppercase tracking-[0.2em]' : 'text-sm font-medium']} aria-label="Menu">
       {links.map((l) => <a href={l.href} class:list={['transition hover:text-ink', path === l.href && 'text-ink underline decoration-accent decoration-2 underline-offset-8']}>{l.label}</a>)}
     </nav>
     <a href={bookingHref()} class="btn-accent hidden !py-2.5 md:inline-flex">{ctaLabel}</a>

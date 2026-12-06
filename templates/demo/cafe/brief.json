@@ -1,0 +1,90 @@
+{
+  "mode": "preview",
+  "lang": "pt-BR",
+  "slug": "demo-cafe",
+  "category": "cafe",
+  "name": "Café Jangada",
+  "tagline": "Café coado, bolo de rolo e uma varanda para ficar",
+  "intro": "Cafés especiais de Pernambuco, doces feitos aqui e um cantinho tranquilo a duas quadras da praia.",
+  "about": "Nasceu da vontade de ter um café de bairro de verdade: gente conhecida, xícara cheia e conversa sem pressa.",
+  "highlights": [
+    {
+      "title": "Grãos de Pernambuco",
+      "text": "Torra média, notas de rapadura e castanha."
+    },
+    {
+      "title": "Bolo de rolo da casa",
+      "text": "Enrolado à mão, fatias generosas."
+    },
+    {
+      "title": "Encomendas",
+      "text": "Peça pelo WhatsApp e retire sem fila."
+    }
+  ],
+  "address": "R. dos Navegantes, 200 – Boa Viagem, Recife – PE",
+  "city": "Boa Viagem · Recife",
+  "phone": "(81) 3333-0002",
+  "whatsapp": "5581999990002",
+  "hours": [
+    {
+      "days": "Seg – Sex",
+      "time": "7h – 19h"
+    },
+    {
+      "days": "Sáb – Dom",
+      "time": "8h – 14h"
+    }
+  ],
+  "menu": [
+    {
+      "section": "Cafés",
+      "items": [
+        {
+          "name": "Espresso",
+          "price": "R$ 7"
+        },
+        {
+          "name": "Coado no V60",
+          "desc": "Grão do dia",
+          "price": "R$ 12"
+        },
+        {
+          "name": "Cappuccino",
+          "price": "R$ 14"
+        }
+      ]
+    },
+    {
+      "section": "Da casa",
+      "items": [
+        {
+          "name": "Bolo de rolo",
+          "desc": "Fatia",
+          "price": "R$ 12"
+        },
+        {
+          "name": "Tapioca de queijo coalho",
+          "price": "R$ 16"
+        },
+        {
+          "name": "Pão de queijo",
+          "price": "R$ 6"
+        }
+      ]
+    }
+  ],
+  "menuNote": "Cardápio de exemplo – itens e valores a confirmar.",
+  "booking": {
+    "kind": "whatsapp"
+  },
+  "mapQuery": "R. dos Navegantes, 200, Recife - PE",
+  "sources": {
+    "tagline": "own copy",
+    "intro": "own copy",
+    "highlights": "own copy",
+    "address": "demo",
+    "phone": "demo",
+    "hours": "demo",
+    "menu": "demo"
+  }
+}

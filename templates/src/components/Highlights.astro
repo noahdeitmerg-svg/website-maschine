@@ -1,5 +1,5 @@
 ---
-import { brief, s } from '../lib/data';
+import { brief, s, theme } from '../lib/data';
 ---
 <section id="sobre" class="border-y border-line bg-surface">
   <div class="wrap py-20 md:py-28">
@@ -7,7 +7,7 @@ import { brief, s } from '../lib/data';
       <div class="reveal">
         <p class="eyebrow">{s.why}</p>
         <h2 class="mt-4 text-4xl leading-tight md:text-5xl">{brief.name}</h2>
-        {brief.about && <p class="mt-6 text-lg leading-relaxed text-muted">{brief.about}</p>}
+        {brief.about && theme.layout !== 'editorial' && <p class="mt-6 text-lg leading-relaxed text-muted">{brief.about}</p>}
       </div>
       <ol class="grid gap-px overflow-hidden rounded-brand border border-line bg-line sm:grid-cols-3">
         {brief.highlights.slice(0, 3).map((h, i) => (
