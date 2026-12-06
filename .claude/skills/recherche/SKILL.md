@@ -1,10 +1,18 @@
 ---
 name: recherche
-description: Collect facts about a business (offer, history, socials, registry) into sites/<slug>/brief.json with a source per fact.
+description: Turn analysed leads into a strong sites/<slug>/brief.json (copy, menu, highlights, hours) with a source per fact. Use before building a preview, or when asked to improve a preview's content.
 ---
 
 # recherche
 
-Status: placeholder – implemented in build step 3.
+1. `npm run brief` creates a draft `sites/<slug>/brief.json` (schema: `scripts/lib/brief.ts`). It never invents facts.
+2. Improve it by hand (you, Claude):
+   - Read `sites/<slug>/research-raw.json` (text of their own website) and the lead row.
+   - `tagline`, `intro`, `about`, `highlights` (exactly 3): **our own words**, specific to this business (cuisine, neighbourhood, what makes it different). PT-BR natural, short, no clichés ("o melhor", "qualidade e excelência"). Never copy their texts verbatim.
+   - Facts (address, phone, hours, menu items, prices, WhatsApp): only from a real source; put the URL into `sources.<field>`. Missing → leave out. Never invent dishes, prices, years, awards or reviews.
+   - Menu from their site → keep `menuNote` "Itens e valores retirados do site atual – a confirmar."
+   - `city`: neighbourhood + city, e.g. "Boa Viagem · Recife".
+   - `booking.kind`: whatsapp if a WhatsApp number is published, else phone, else form.
+3. Validate: `node -e` is not needed – `npm run build -- --slug <slug>` refuses invalid briefs and lists the problems.
 
-Photos only as references, never copied.
+Images (optional, better conversion): generate 1 hero + 3 gallery images with the Higgsfield MCP tools in the style of the category (no people's faces, no logos, no text), save into `sites/<slug>/public/img/`, set `images.hero`/`images.gallery` and `images.aiGenerated: true`. The footer then says "Imagens ilustrativas geradas por IA". Never use the business's real photos before they agree.

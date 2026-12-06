@@ -34,8 +34,15 @@ Respect `PLACES_MAX_CALLS_PER_DAY`, `MAX_LEADS_PER_DAY`, `MAX_PREVIEWS_PER_DAY`,
 
 ## Tech
 - Node >= 22.18, TypeScript run directly by node (no build step), SQLite via `node:sqlite` at `data/leads.db`.
-- Sites: Astro + Tailwind, one folder per lead in `sites/<slug>/`.
+- One Astro + Tailwind project in `templates/` renders every site from `sites/<slug>/brief.json` (schema `scripts/lib/brief.ts`).
+- Scripts in `scripts/` (see README "Befehle"); `npm run daily` runs the pipeline; `npm run dashboard` = approval UI.
 - Skills in `.claude/skills/`: lead-finden, analyse, recherche, website-bauen, anschreiben, abschluss.
+- Before committing: `npm test` and `npm run typecheck` must pass.
+
+## Known limits
+- Leads without own website rarely have a public email → no cold mail possible; they land in dashboard "Ohne E-Mail" (visit/call). This is most of the "no website" group.
+- Stripe is polled (`npm run payments`), no public webhook needed. `handleEvent` in payments.ts exists for a hosted setup.
+- `.br` apex domains need the nameserver route (Registro.br has no apex forwarding).
 
 ## Decisions (Noah, 2026-12-06)
 - First market: BR. Test area: Recife, Boa Viagem – restaurants/cafés.
