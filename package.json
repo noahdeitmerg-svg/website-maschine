@@ -1,0 +1,9 @@
+{
+  "name": "website-maschine",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "db:init": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/init-db.ts"
+  }
+}

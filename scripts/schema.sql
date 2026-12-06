@@ -1,0 +1,95 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS leads (
+  id            INTEGER PRIMARY KEY,
+  place_id      TEXT UNIQUE NOT NULL,          -- Google allows storing place_id indefinitely
+  slug          TEXT UNIQUE NOT NULL,
+  owner         TEXT NOT NULL,                 -- noah | partner
+  market        TEXT NOT NULL,                 -- BR | US | DE
+  category      TEXT,
+  name          TEXT,                          -- Places content: cache only, refresh/delete per Google terms
+  address       TEXT,
+  phone         TEXT,
+  website       TEXT,
+  rating        REAL,
+  rating_count  INTEGER,
+  contact_email TEXT,                          -- only found on website/imprint, never guessed
+  email_source  TEXT,
+  status        TEXT NOT NULL DEFAULT 'gefunden'
+    CHECK (status IN ('gefunden','analysiert','vorschau_gebaut','entwurf','gesendet',
+                      'geantwortet','bezahlt','live','uebergeben','abgemeldet','kein_interesse','verworfen')),
+  places_fetched_at TEXT,                      -- to enforce cache expiry of Places content
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);
+CREATE INDEX IF NOT EXISTS idx_leads_owner ON leads(owner);
+
+CREATE TABLE IF NOT EXISTS analyses (
+  id            INTEGER PRIMARY KEY,
+  lead_id       INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  score         INTEGER CHECK (score BETWEEN 0 AND 100),  -- website need, >= 60 continues
+  has_website   INTEGER,
+  https         INTEGER,
+  lighthouse_perf INTEGER,
+  lighthouse_seo  INTEGER,
+  mobile_ok     INTEGER,
+  has_imprint   INTEGER,
+  has_menu_or_services INTEGER,
+  has_contact   INTEGER,
+  review_issues TEXT,                          -- JSON array
+  findings      TEXT,                          -- JSON: top issues used in outreach
+  screenshot_mobile  TEXT,
+  screenshot_desktop TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS previews (
+  id          INTEGER PRIMARY KEY,
+  lead_id     INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  url         TEXT,
+  template    TEXT,
+  lighthouse_mobile INTEGER,
+  expires_at  TEXT NOT NULL,                   -- delete after 30 days
+  deleted_at  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS mails (
+  id          INTEGER PRIMARY KEY,
+  lead_id     INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL CHECK (kind IN ('erstmail','folgemail','antwort','uebergabe','brief')),
+  direction   TEXT NOT NULL CHECK (direction IN ('out','in')),
+  to_address  TEXT,
+  subject     TEXT,
+  body        TEXT,
+  state       TEXT NOT NULL DEFAULT 'entwurf' CHECK (state IN ('entwurf','freigegeben','gesendet','fehler','empfangen')),
+  classification TEXT CHECK (classification IN ('ja','frage','nein','abmelden')),
+  approved_by TEXT,
+  sent_at     TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id          INTEGER PRIMARY KEY,
+  lead_id     INTEGER NOT NULL REFERENCES leads(id),
+  package     TEXT CHECK (package IN ('basis','plus','pro','hosting')),
+  amount_cents INTEGER,
+  currency    TEXT,
+  stripe_ref  TEXT UNIQUE,
+  paid_at     TEXT
+);
+
+-- Shared between both people: email or domain blocked forever
+CREATE TABLE IF NOT EXISTS sperrliste (
+  value       TEXT PRIMARY KEY,                -- lowercase email or @domain
+  reason      TEXT,
+  added_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS usage (
+  day         TEXT NOT NULL,
+  kind        TEXT NOT NULL,                   -- places_call | preview | mail | image
+  count       INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, kind)
+);

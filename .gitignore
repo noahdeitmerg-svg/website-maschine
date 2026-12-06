@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+data/*.db
+data/*.db-*
+data/screenshots/
+sites/*/
+!sites/.gitkeep
+dist/
+.DS_Store
