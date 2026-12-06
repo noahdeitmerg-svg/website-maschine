@@ -9,3 +9,8 @@ sites/*/
 !sites/.gitkeep
 dist/
 .DS_Store
+templates/demo/dist/
+templates/demo/check/
+templates/demo/public/
+templates/.astro/
+.wrangler/
