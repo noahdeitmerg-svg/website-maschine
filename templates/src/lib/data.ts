@@ -4,7 +4,7 @@ import { themeFor } from './themes';
 import { t } from './i18n';
 
 export const brief: Brief = JSON.parse(readFileSync(import.meta.env.BRIEF_PATH, 'utf8'));
-export const theme = themeFor(brief.category);
+export const theme = themeFor(brief.category, brief.design);
 export const s = t(brief.lang);
 export const isPreview = brief.mode !== 'final';
 export const maker = { name: process.env.BUSINESS_NAME || 'Website-Maschine', url: process.env.BUSINESS_WEBSITE || '' };

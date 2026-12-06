@@ -31,6 +31,7 @@ export type Brief = {
     legalName?: string; taxId?: string; address?: string; email?: string; responsible?: string; confirmedAt?: string;
   };
   domain?: string;                 // final custom domain
+  design?: { layout?: 'editorial' | 'arch' | 'split' | 'bold'; mode?: 'light' | 'dark'; accent?: string }; // overrides of the category theme
   sources: Record<string, string>; // field -> URL or "own copy" / "customer form <date>"
 };
 
@@ -54,6 +55,7 @@ export function validateBrief(b: Partial<Brief>): string[] {
     if (b[k] === undefined || b[k] === '') errs.push(`missing ${k}`);
   }
   if (b.whatsapp && !/^\d{10,15}$/.test(b.whatsapp)) errs.push('whatsapp must be digits with country code');
+  if (b.design?.accent && !/^#[0-9a-f]{6}$/i.test(b.design.accent)) errs.push('design.accent must be a hex color like #c8553d');
   if (b.mode === 'final' && !b.legal?.confirmedAt) errs.push('final mode needs legal.confirmedAt (customer-confirmed data)');
   if (b.mode === 'preview' && b.images && b.images.hero && !b.images.aiGenerated) {
     errs.push('preview may only use AI/placeholder images (rule 4) – set images.aiGenerated or remove');

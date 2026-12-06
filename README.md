@@ -42,8 +42,11 @@ Täglich automatisch: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd /pfad/website-
 | `npm run purge` | Vorschauen > 30 Tage löschen, Google-Cache leeren |
 | `npm run daily` | Alles oben in Reihenfolge, mit Tageslimits |
 | `npm run dashboard` | Übersicht + Freigabe im Browser |
+| `npm run new-site -- --name "X" --city Recife` | Einen Laden anlegen (Basis für den Skill unten) |
 
 Mit Claude Code geht alles auch per Satz: „finde 20 Cafés in Boa Viagem“, „zeig mir die Entwürfe“, „Bistrô X hat bezahlt, mach fertig“ – die Skills in `.claude/skills/` übernehmen.
+
+**Eine Website für einen bestimmten Laden:** in Claude Code „Website für <Laden> in <Stadt>“ sagen. Der Skill `website-fuer-laden` stellt einmal 4 Fragen (Aufbau, Farbe, Hauptknopf, fehlende Infos), baut die Seite, prüft sie (Tempo, Links, Handy, Screenshots) und zeigt sie dir.
 
 ## Zwei Personen
 - Jeder: eigene `.env`, eigene Datenbank (`data/leads.db`, nicht im Git), eigenes Postfach, eigenes Gebiet.

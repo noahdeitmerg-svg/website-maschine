@@ -22,7 +22,8 @@
     "dashboard": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/dashboard.ts",
     "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/demo-all.ts",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "new-site": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/new-site.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

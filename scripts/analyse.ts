@@ -89,4 +89,4 @@ async function main() {
   if (!leads.length) console.log('Keine neuen Leads zum Analysieren.');
 }
 
-if (process.argv[1]?.endsWith('analyse.ts')) main();
+if (process.argv[1]?.endsWith("analyse.ts")) main();

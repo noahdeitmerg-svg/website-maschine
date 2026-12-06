@@ -63,6 +63,23 @@ const T: Record<string, Theme> = {
 T.bakery = { ...T.cafe, accent: '#b8732e', motif: 'grain', layout: 'arch' };
 T.trades = { ...T.workshop, accent: '#1f6feb', layout: 'bold' };
 
-export function themeFor(c: Category): Theme {
-  return T[c] ?? T.restaurant;
+type Design = { layout?: Theme['layout']; mode?: 'light' | 'dark'; accent?: string };
+
+/** Category theme, optionally adjusted by brief.design (layout, light/dark, accent color). */
+export function themeFor(c: Category, d: Design = {}): Theme {
+  let t: Theme = { ...(T[c] ?? T.restaurant) };
+  if (d.mode === 'dark' && t.bg !== T.bar.bg) {
+    t = { ...t, bg: '#141312', surface: '#1d1b19', ink: '#f2ece2', muted: '#b3aa9c', line: '#36312b', deep: '#0d0c0b', deepInk: '#f2ece2' };
+  }
+  if (d.mode === 'light' && t.bg === T.bar.bg) {
+    t = { ...t, bg: '#f6f1e7', surface: '#fffaf0', ink: '#1d1b19', muted: '#5f5a52', line: '#e2d8c4', deep: '#1d1b19', deepInk: '#f6f1e7', accentInk: '#1d1b19' };
+  }
+  if (d.accent) {
+    t.accent = d.accent;
+    // readable text on the accent: dark ink on light colors, white on dark ones
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(d.accent!.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    t.accentInk = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#141312' : '#ffffff';
+  }
+  if (d.layout) t.layout = d.layout;
+  return t;
 }
