@@ -1,0 +1,41 @@
+{
+  "slug": "demo-restaurante",
+  "mode": "preview",
+  "lang": "pt-BR",
+  "category": "restaurant",
+  "name": "Bistrô Maré Alta",
+  "tagline": "Frutos do mar com vista para Boa Viagem",
+  "intro": "Peixe do dia, moquecas e camarões preparados na hora, a poucos passos da praia. Veja o cardápio, os horários e reserve sua mesa pelo WhatsApp.",
+  "about": "Uma cozinha pequena e honesta, focada no que o mar de Pernambuco tem de melhor. Almoço tranquilo durante a semana, música ao vivo nas noites de sexta e sábado.",
+  "highlights": [
+    { "title": "Peixe do dia", "text": "Comprado cedo e preparado na hora – grelhado, frito ou na moqueca." },
+    { "title": "Reserva em segundos", "text": "Chame no WhatsApp, diga o dia e quantas pessoas. Pronto." },
+    { "title": "Música ao vivo", "text": "Sexta e sábado à noite, com o clima de beira-mar." }
+  ],
+  "address": "Av. Boa Viagem, 1000 – Boa Viagem, Recife – PE",
+  "city": "Boa Viagem · Recife",
+  "phone": "(81) 3333-0001",
+  "whatsapp": "5581999990001",
+  "hours": [
+    { "days": "Ter – Sex", "time": "11h30 – 23h" },
+    { "days": "Sáb – Dom", "time": "11h – 00h" },
+    { "days": "Segunda", "time": "Fechado" }
+  ],
+  "menu": [
+    { "section": "Entradas", "items": [
+      { "name": "Casquinha de siri", "desc": "Gratinada, com farofa de manteiga", "price": "R$ 32" },
+      { "name": "Isca de peixe", "desc": "Com molho tártaro da casa", "price": "R$ 45" },
+      { "name": "Camarão alho e óleo", "price": "R$ 58" }
+    ]},
+    { "section": "Pratos", "items": [
+      { "name": "Moqueca de peixe", "desc": "Para duas pessoas, com arroz e pirão", "price": "R$ 138" },
+      { "name": "Peixe do dia grelhado", "desc": "Legumes na manteiga e arroz de coco", "price": "R$ 79" },
+      { "name": "Camarão na moranga", "price": "R$ 149" }
+    ]}
+  ],
+  "menuNote": "Cardápio de exemplo – itens e valores a confirmar.",
+  "booking": { "kind": "whatsapp" },
+  "mapQuery": "Av. Boa Viagem, 1000, Recife - PE",
+  "socials": { "instagram": "https://instagram.com/" },
+  "sources": { "tagline": "own copy", "intro": "own copy", "highlights": "own copy", "address": "demo", "phone": "demo", "hours": "demo", "menu": "demo" }
+}

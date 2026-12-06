@@ -1,0 +1,30 @@
+import { readFileSync } from 'node:fs';
+import type { Brief } from '../../../scripts/lib/brief.ts';
+import { themeFor } from './themes';
+import { t } from './i18n';
+
+export const brief: Brief = JSON.parse(readFileSync(import.meta.env.BRIEF_PATH, 'utf8'));
+export const theme = themeFor(brief.category);
+export const s = t(brief.lang);
+export const isPreview = brief.mode !== 'final';
+export const maker = { name: process.env.BUSINESS_NAME || 'Website-Maschine', url: process.env.BUSINESS_WEBSITE || '' };
+
+export const telHref = brief.phone ? `tel:${brief.phone.replace(/[^\d+]/g, '').replace(/^(?!\+)/, brief.lang === 'pt-BR' ? '+55' : '')}` : undefined;
+export const waHref = (text?: string) =>
+  brief.whatsapp ? `https://wa.me/${brief.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : undefined;
+export const routeHref = brief.mapQuery ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brief.mapQuery)}` : undefined;
+export const isFood = ['restaurant', 'cafe', 'bakery', 'bar'].includes(brief.category);
+
+export function bookingHref(): string | undefined {
+  const b = brief.booking?.kind;
+  if (b === 'url' && brief.booking?.url) return brief.booking.url;
+  if (b === 'whatsapp' && brief.whatsapp) return waHref(s.waBookingText(brief.name));
+  if (b === 'phone' && telHref) return telHref;
+  return '/contato/';
+}
+
+/** Main call-to-action label per category. */
+export const ctaLabel = ['restaurant', 'bar'].includes(brief.category) ? s.book
+  : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order : s.bookGeneric;
+export const ctaShort = ['restaurant', 'bar'].includes(brief.category) ? s.bookShort
+  : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order : s.bookGeneric;

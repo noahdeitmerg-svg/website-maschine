@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import HoursMap from '../components/HoursMap.astro';
+import { brief, s } from '../lib/data';
+---
+<Layout title={s.nav.contact}>
+  <section class="wrap grid gap-12 py-14 md:grid-cols-[1fr_1.1fr] md:py-24">
+    <div>
+      <p class="eyebrow">{brief.name}</p>
+      <h1 class="mt-4 text-5xl md:text-6xl">{s.contactTitle}</h1>
+      <p class="mt-6 max-w-md text-lg text-muted">{s.contactIntro}</p>
+    </div>
+    <ContactForm />
+  </section>
+  <HoursMap />
+</Layout>

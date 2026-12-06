@@ -1,0 +1,35 @@
+---
+// Static site: the form composes a WhatsApp message (or mailto) – no backend, no data stored by us.
+// FORM_ENDPOINT (e.g. Web3Forms/Formspree) can be set for final sites.
+import { brief, s, isFood } from '../lib/data';
+const endpoint = process.env.FORM_ENDPOINT || '';
+const target = brief.whatsapp ? `wa:${brief.whatsapp}` : brief.email ? `mail:${brief.email}` : '';
+const field = 'mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25';
+---
+<form class="card grid gap-5 p-6 md:p-8" data-target={target} action={endpoint || undefined} method={endpoint ? 'post' : undefined}>
+  <label class="block text-sm font-semibold">{s.form.name}<input class={field} name="name" required autocomplete="name" /></label>
+  <label class="block text-sm font-semibold">{s.form.phone}<input class={field} name="phone" type="tel" required autocomplete="tel" /></label>
+  {isFood && (
+    <div class="grid grid-cols-2 gap-4">
+      <label class="block text-sm font-semibold">{s.form.date}<input class={field} name="date" type="date" /></label>
+      <label class="block text-sm font-semibold">{s.form.people}<input class={field} name="people" type="number" min="1" max="40" inputmode="numeric" /></label>
+    </div>
+  )}
+  <label class="block text-sm font-semibold">{s.form.message}<textarea class={field} name="message" rows="4"></textarea></label>
+  <button class="btn-accent w-full" type="submit">{s.form.send}</button>
+  <p class="text-xs text-muted">{s.form.consent} <a href="/privacidade/" class="underline">{s.privacy}</a></p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-target]').forEach((form) => {
+    if (form.action && form.getAttribute('action')) return;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const lines = [...d.entries()].filter(([, v]) => String(v).trim()).map(([k, v]) => `${k}: ${v}`);
+      const text = lines.join('\n');
+      const [kind, to] = (form.dataset.target ?? '').split(':');
+      if (kind === 'wa') location.href = `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+      else if (kind === 'mail') location.href = `mailto:${to}?subject=${encodeURIComponent(document.title)}&body=${encodeURIComponent(text)}`;
+    });
+  });
+</script>

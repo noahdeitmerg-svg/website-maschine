@@ -1,0 +1,50 @@
+---
+// Privacy policy. Final sites use ONLY customer-confirmed data (brief.legal). Not legal advice – template.
+import Layout from '../layouts/Layout.astro';
+import { brief, s, isPreview } from '../lib/data';
+const L = brief.legal ?? {};
+const controller = L.legalName ?? brief.name;
+const updated = (L.confirmedAt ?? new Date().toISOString()).slice(0, 10);
+---
+<Layout title={s.privacy}>
+  <article class="wrap max-w-3xl py-14 md:py-24 [&_h2]:mt-12 [&_h2]:text-2xl [&_p]:mt-4 [&_p]:leading-relaxed [&_p]:text-muted [&_li]:text-muted [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
+    <h1 class="text-5xl">{s.privacy}</h1>
+    {isPreview ? (
+      <p class="!mt-8 rounded-brand bg-accent/10 p-6 !text-ink">
+        {brief.lang === 'pt-BR'
+          ? 'Prévia: a política de privacidade completa (LGPD) é preenchida com os dados confirmados pela empresa antes da publicação.'
+          : brief.lang === 'de' ? 'Vorschau: Datenschutzerklärung und Impressum werden vor Veröffentlichung mit den vom Betrieb bestätigten Daten gefüllt.'
+          : 'Preview: the full privacy policy is completed with data confirmed by the business before publishing.'}
+      </p>
+    ) : brief.lang === 'pt-BR' ? (
+      <>
+        <p>Última atualização: {updated}</p>
+        <h2>1. Quem somos</h2>
+        <p>{controller}{L.taxId && `, CNPJ ${L.taxId}`}{L.address && `, ${L.address}`}. Contato para assuntos de privacidade: {L.email ?? brief.email}{L.responsible && ` (responsável: ${L.responsible})`}.</p>
+        <h2>2. Quais dados tratamos</h2>
+        <ul>
+          <li>Dados que você envia pelo formulário ou WhatsApp (nome, telefone, mensagem, data e número de pessoas da reserva).</li>
+          <li>Dados técnicos de acesso registrados pelo provedor de hospedagem (endereço IP, data e hora), por segurança.</li>
+        </ul>
+        <h2>3. Para que usamos</h2>
+        <p>Para responder seu contato e organizar reservas ou pedidos (execução de contrato e procedimentos preliminares, art. 7º, V, LGPD) e para manter o site seguro (legítimo interesse, art. 7º, IX).</p>
+        <h2>4. Compartilhamento</h2>
+        <p>Usamos serviços de terceiros: hospedagem (Cloudflare), WhatsApp (Meta) quando você escolhe nos chamar por lá e Google Maps quando você clica para ver o mapa. Não vendemos seus dados.</p>
+        <h2>5. Por quanto tempo</h2>
+        <p>Guardamos as mensagens apenas pelo tempo necessário para atender você, salvo obrigação legal.</p>
+        <h2>6. Seus direitos</h2>
+        <p>Você pode pedir acesso, correção, exclusão ou portabilidade dos seus dados e revogar consentimentos, escrevendo para {L.email ?? brief.email}. Você também pode reclamar à ANPD.</p>
+        <h2>7. Cookies</h2>
+        <p>Este site não usa cookies de rastreamento. O mapa do Google só é carregado se você clicar em “{s.mapLoad}”.</p>
+      </>
+    ) : (
+      <>
+        <p>Last updated: {updated}</p>
+        <h2>Controller</h2>
+        <p>{controller}{L.address && `, ${L.address}`}. Contact: {L.email ?? brief.email}.</p>
+        <h2>Data we process</h2>
+        <p>Messages you send us (name, phone, message) to answer you, and technical server logs kept by our host (Cloudflare) for security. Google Maps loads only after you click. No tracking cookies. You may request access, correction or deletion at any time.</p>
+      </>
+    )}
+  </article>
+</Layout>

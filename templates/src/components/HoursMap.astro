@@ -1,0 +1,48 @@
+---
+import { brief, s, telHref, waHref, routeHref } from '../lib/data';
+const mapSrc = brief.mapQuery ? `https://www.google.com/maps?q=${encodeURIComponent(brief.mapQuery)}&output=embed` : undefined;
+---
+<section id="horarios" class="bg-deep text-deep-ink">
+  <div class="wrap grid gap-12 py-20 md:grid-cols-2 md:gap-16 md:py-28">
+    <div class="reveal">
+      <p class="eyebrow !text-deep-ink/60">{s.hoursTitle}</p>
+      <h2 class="mt-4 text-4xl md:text-5xl">{s.findUs}</h2>
+      {brief.hours?.length ? (
+        <dl class="mt-10 divide-y divide-deep-ink/15 border-y border-deep-ink/15">
+          {brief.hours.map((h) => (
+            <div class="flex justify-between gap-6 py-4"><dt class="text-deep-ink/75">{h.days}</dt><dd class="font-semibold tabular-nums">{h.time}</dd></div>
+          ))}
+        </dl>
+      ) : (
+        <p class="mt-10 border-y border-deep-ink/15 py-5 text-deep-ink/75">{s.hoursUnknown}</p>
+      )}
+      {brief.address && <p class="mt-8 text-lg">{brief.address}</p>}
+      <div class="mt-8 flex flex-wrap gap-3">
+        {routeHref && <a href={routeHref} class="btn-light">{s.route}</a>}
+        {brief.whatsapp && <a href={waHref(s.waContactText(brief.name))} class="btn border border-deep-ink/25 text-deep-ink hover:bg-deep-ink/10">{s.whatsapp}</a>}
+        {telHref && <a href={telHref} class="btn border border-deep-ink/25 text-deep-ink hover:bg-deep-ink/10">{brief.phone}</a>}
+      </div>
+    </div>
+    {mapSrc && (
+      <div class="reveal relative min-h-80 overflow-hidden rounded-brand bg-deep-ink/5 ring-1 ring-deep-ink/15" data-map={mapSrc}>
+        <div class="absolute inset-0 grid place-items-center p-8 text-center">
+          <div>
+            <svg class="mx-auto h-10 w-10 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <button type="button" class="btn-light mt-5" data-map-load>{s.mapLoad}</button>
+            <p class="mt-3 text-xs text-deep-ink/55">{s.mapNote}</p>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
+    box.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.map!; f.title = 'Map'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.className = 'absolute inset-0 h-full w-full border-0';
+      box.replaceChildren(f);
+    });
+  });
+</script>

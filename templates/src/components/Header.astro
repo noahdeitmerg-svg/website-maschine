@@ -1,0 +1,22 @@
+---
+import { brief, s, isFood, bookingHref, ctaLabel, ctaShort } from '../lib/data';
+const path = Astro.url.pathname;
+const links = [
+  { href: '/cardapio/', label: isFood ? s.nav.menu : s.nav.services },
+  { href: '/#sobre', label: s.nav.about },
+  { href: '/#horarios', label: s.nav.hours },
+  { href: '/contato/', label: s.nav.contact },
+];
+---
+<header class="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur-md">
+  <div class="wrap flex h-16 items-center justify-between gap-6 md:h-20">
+    <a href="/" class="font-display text-xl leading-none tracking-tight md:text-2xl" aria-label={brief.name}>
+      {brief.name}
+    </a>
+    <nav class="hidden items-center gap-8 text-sm font-medium text-ink/80 md:flex" aria-label="Menu">
+      {links.map((l) => <a href={l.href} class:list={['transition hover:text-ink', path === l.href && 'text-ink underline decoration-accent decoration-2 underline-offset-8']}>{l.label}</a>)}
+    </nav>
+    <a href={bookingHref()} class="btn-accent hidden !py-2.5 md:inline-flex">{ctaLabel}</a>
+    <a href="/cardapio/" class="text-sm font-semibold text-accent md:hidden">{isFood ? s.nav.menu : s.nav.services} →</a>
+  </div>
+</header>

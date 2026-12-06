@@ -1,0 +1,23 @@
+---
+import { brief, s } from '../lib/data';
+---
+<section id="sobre" class="border-y border-line bg-surface">
+  <div class="wrap py-20 md:py-28">
+    <div class="grid gap-6 md:grid-cols-[1fr_2fr] md:gap-16">
+      <div class="reveal">
+        <p class="eyebrow">{s.why}</p>
+        <h2 class="mt-4 text-4xl leading-tight md:text-5xl">{brief.name}</h2>
+        {brief.about && <p class="mt-6 text-lg leading-relaxed text-muted">{brief.about}</p>}
+      </div>
+      <ol class="grid gap-px overflow-hidden rounded-brand border border-line bg-line sm:grid-cols-3">
+        {brief.highlights.slice(0, 3).map((h, i) => (
+          <li class="reveal bg-surface p-7 md:p-8" style={`transition-delay:${i * 90}ms`}>
+            <span class="font-display text-5xl text-accent/90 display-em">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-6 text-xl leading-snug">{h.title}</h3>
+            <p class="mt-3 text-[0.95rem] leading-relaxed text-muted">{h.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

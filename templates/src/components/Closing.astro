@@ -1,0 +1,12 @@
+---
+import { s, isFood, bookingHref, ctaLabel, ctaShort } from '../lib/data';
+---
+<section class="wrap py-20 md:py-28">
+  <div class="reveal relative overflow-hidden rounded-brand bg-accent px-8 py-14 text-accent-ink md:px-16 md:py-20">
+    <div class="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-accent-ink/10" aria-hidden="true"></div>
+    <div class="absolute -bottom-24 right-24 h-56 w-56 rounded-full bg-accent-ink/5" aria-hidden="true"></div>
+    <h2 class="relative max-w-2xl text-4xl leading-tight md:text-6xl">{s.closingTitle}</h2>
+    <p class="relative mt-4 max-w-lg text-lg text-accent-ink/85">{s.closingText}</p>
+    <a href={bookingHref()} class="btn relative mt-8 bg-accent-ink text-accent hover:brightness-95">{ctaLabel} →</a>
+  </div>
+</section>

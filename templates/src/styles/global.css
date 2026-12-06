@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-deep: var(--c-deep);
+  --color-deep-ink: var(--c-deep-ink);
+  --font-display: var(--f-display);
+  --font-body: var(--f-body);
+  --radius-brand: var(--r-brand);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bg text-ink font-body antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[0.95rem] font-semibold transition duration-200 active:scale-[0.98]; }
+@utility btn-accent { @apply btn bg-accent text-accent-ink shadow-[0_8px_24px_-10px_var(--c-accent)] hover:brightness-110; }
+@utility btn-ghost { @apply btn border border-ink/15 text-ink hover:border-ink/40 hover:bg-ink/[0.03]; }
+@utility btn-light { @apply btn bg-deep-ink text-deep hover:brightness-95; }
+@utility eyebrow { @apply text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-accent; }
+@utility card { @apply rounded-brand border border-line bg-surface; }
+@utility display-em { font-style: var(--display-em-style); }
+@utility leader { @apply mx-3 min-w-6 flex-1 translate-y-[-0.35em] border-b border-dotted border-ink/25; }
+
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.is-in { opacity: 1; transform: none; }
+.no-js .reveal { opacity: 1; transform: none; }

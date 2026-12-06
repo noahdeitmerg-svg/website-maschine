@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import Closing from '../components/Closing.astro';
+import { brief, s, isFood } from '../lib/data';
+const title = isFood ? s.nav.menu : s.nav.services;
+---
+<Layout title={title}>
+  <div class="wrap pt-14 md:pt-20">
+    <p class="eyebrow">{brief.name}</p>
+    <h1 class="mt-4 text-5xl md:text-7xl">{title}</h1>
+  </div>
+  <Menu showHeader={false} />
+  <Closing />
+</Layout>
