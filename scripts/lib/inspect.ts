@@ -102,7 +102,7 @@ async function readPage(page: import('playwright').Page): Promise<PageInfo> {
     title: await page.title(),
     html: await page.content(),
     text: (await page.evaluate(() => document.body?.innerText ?? '')).slice(0, 20000),
-    links: await page.$$eval('a[href]', (as) => as.map((a) => ({ href: (a as HTMLAnchorElement).href, text: (a.textContent ?? '').trim().slice(0, 80) }))),
+    links: await page.$$eval('a[href]', (as: Element[]) => as.map((a: Element) => ({ href: (a as HTMLAnchorElement).href, text: (a.textContent ?? '').trim().slice(0, 80) }))),
   };
 }
 

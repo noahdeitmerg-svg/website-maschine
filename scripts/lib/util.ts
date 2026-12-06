@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import type * as PW from 'playwright';
 
 export function slugify(s: string): string {
   return s
@@ -18,8 +19,8 @@ export function arg(name: string, def?: string): string | undefined {
   return v && !v.startsWith('--') ? v : 'true';
 }
 
-/** Playwright is preinstalled globally; ESM imports can't see NODE_PATH, so load via require. */
-export function playwright(): typeof import('playwright') {
+/** Playwright (dependency). Browser: `npx playwright install chromium` once per computer. */
+export function playwright(): typeof PW {
   return createRequire(import.meta.url)('playwright');
 }
 

@@ -1,0 +1,18 @@
+{
+  "confirmedAt": "2026-12-10T14:00:00Z",
+  "legal": {
+    "legalName": "Bistrô Maré Alta Ltda.",
+    "taxId": "00.000.000/0001-00",
+    "address": "Av. Boa Viagem, 1000 – Boa Viagem, Recife – PE, 51000-000",
+    "email": "contato@exemplo.com.br",
+    "responsible": "Nome do responsável"
+  },
+  "domain": "exemplo.com.br",
+  "dnsMode": "nameservers",
+  "imagesConsent": false,
+  "overrides": {
+    "whatsapp": "5581999990001",
+    "hours": [{ "days": "Ter – Dom", "time": "11h30 – 23h" }],
+    "menu": [{ "section": "Pratos", "items": [{ "name": "Moqueca", "price": "R$ 138" }] }]
+  }
+}

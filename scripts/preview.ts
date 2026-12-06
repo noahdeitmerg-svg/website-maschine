@@ -29,7 +29,7 @@ export async function makePreview(lead: Lead, opts: { deploy: boolean; min: numb
     url = opts.fake ? `https://${project}.pages.dev` : await deployDir(project, dist);
   }
   const shot = join(siteDir, 'preview-mobile.png');
-  copyFileSync(join(shots, 'mobile.png'), shot);
+  copyFileSync(join(shots, 'mobile-top.png'), shot);
   const expires = new Date(Date.now() + config.previewTtlDays * 864e5).toISOString();
   db.prepare('INSERT INTO previews (lead_id, url, project, kind, template, lighthouse_mobile, screenshot, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .run(lead.id, url, project, 'preview', lead.category, check.lighthouse.perf, shot, expires);

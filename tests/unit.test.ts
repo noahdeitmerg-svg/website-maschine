@@ -1,0 +1,68 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { scoreSite, reviewIssues } from '../scripts/lib/score.ts';
+import { classify, stripQuoted } from '../scripts/lib/classify.ts';
+import { extractEmails, pickEmail, slugify, websiteKind } from '../scripts/lib/util.ts';
+import { validateBrief, toCategory, type Brief } from '../scripts/lib/brief.ts';
+import { buildMime } from '../scripts/lib/mailer.ts';
+
+test('websiteKind', () => {
+  assert.equal(websiteKind(undefined), 'none');
+  assert.equal(websiteKind('https://www.instagram.com/x'), 'social');
+  assert.equal(websiteKind('https://linktr.ee/x'), 'social');
+  assert.equal(websiteKind('https://bistro.com.br'), 'own');
+});
+
+test('slugify handles accents', () => {
+  assert.equal(slugify('Bistrô Maré Alta (Teste)'), 'bistro-mare-alta-teste');
+});
+
+test('emails: extract real ones, never junk', () => {
+  const found = extractEmails('Fale: contato@bistro.com.br, logo@2x.png, x@sentry.io, mailto:Reservas@Bistro.com.br.');
+  assert.deepEqual(found.sort(), ['contato@bistro.com.br', 'reservas@bistro.com.br']);
+  assert.equal(pickEmail(['dpo@bistro.com.br', 'fulano@gmail.com', 'contato@bistro.com.br'], 'https://bistro.com.br'), 'contato@bistro.com.br');
+  assert.equal(pickEmail([], 'https://x.com'), undefined);
+});
+
+test('score: no site >= 60, good site < 60, old site >= 60', () => {
+  assert.ok(scoreSite({ websiteKind: 'none' }).score >= 60);
+  assert.ok(scoreSite({ websiteKind: 'social' }).score >= 60);
+  const good = scoreSite({ websiteKind: 'own', reachable: true, https: true, viewport: true, mobileOverflow: false, perf: 90, seo: 95, hasMenuOrServices: true, hasContact: true, hasPrivacyOrImprint: true, copyrightYear: 2026, legacyMarkup: false }, 2026);
+  assert.ok(good.score < 60, `good=${good.score}`);
+  const old = scoreSite({ websiteKind: 'own', reachable: true, https: false, viewport: false, perf: 40, hasMenuOrServices: false, menuOnlyPdf: true, hasContact: false, copyrightYear: 2014, legacyMarkup: true }, 2026);
+  assert.ok(old.score >= 60);
+  assert.equal(old.findings[0].key, 'not_mobile');
+});
+
+test('review issues are keys only', () => {
+  assert.deepEqual(reviewIssues(['Horário no Google estava errado', 'ninguém atende o telefone']).sort(), ['hours', 'phone']);
+});
+
+test('classify replies', () => {
+  assert.equal(classify('Re: site', 'Sim!'), 'ja');
+  assert.equal(classify('Re: site', 'Temos interesse, pode mandar'), 'ja');
+  assert.equal(classify('Re: site', 'SAIR'), 'abmelden');
+  assert.equal(classify('Re', 'Por favor remova meu email'), 'abmelden');
+  assert.equal(classify('Re', 'Não temos interesse, obrigado'), 'nein');
+  assert.equal(classify('Re', 'Quanto custa o plano com domínio?'), 'frage');
+  assert.equal(classify('Re', 'Sim, mas quanto custa?'), 'frage');
+  assert.equal(classify('Re', 'Yes please'), 'ja');
+  assert.equal(classify('Re', 'ok\n\nEm 10/12/2026 Noah escreveu:\n> Responda SAIR para não receber'), 'ja');
+  assert.equal(stripQuoted('oi\nOn Mon, Noah wrote:\n> x'), 'oi');
+});
+
+test('brief validation enforces rules', () => {
+  const base: Partial<Brief> = { slug: 'x', mode: 'preview', lang: 'pt-BR', category: 'restaurant', name: 'X', tagline: 't', intro: 'i', highlights: [], sources: {} };
+  assert.deepEqual(validateBrief({ ...base }), []);
+  assert.ok(validateBrief({ ...base, phone: '1' }).some((e) => e.includes('source')));
+  assert.ok(validateBrief({ ...base, images: { hero: 'a.jpg' } }).some((e) => e.includes('AI')));
+  assert.ok(validateBrief({ ...base, mode: 'final' }).some((e) => e.includes('confirmed')));
+  assert.equal(toCategory('seafood_restaurant'), 'restaurant');
+  assert.equal(toCategory('coffee_shop'), 'cafe');
+});
+
+test('mime has unsubscribe header and utf-8 subject', () => {
+  const m = buildMime({ to: 'a@b.com', subject: 'Ideia de site – Maré', text: 'oi', html: '<b>oi</b>' }, 'me@x.com');
+  assert.match(m, /List-Unsubscribe: <mailto:me@x.com\?subject=SAIR>/);
+  assert.match(m, /Subject: =\?UTF-8\?B\?/);
+});

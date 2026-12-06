@@ -40,14 +40,14 @@ export async function checkSite(dist: string, shotsDir: string, min = 90): Promi
     const queue = ['/'];
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-    page.on('pageerror', (e) => consoleErrors.push(e.message));
+    page.on('console', (m: import('playwright').ConsoleMessage) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+    page.on('pageerror', (e: Error) => consoleErrors.push(e.message));
     while (queue.length) {
       const p = queue.shift()!;
       const resp = await page.goto(url + p, { waitUntil: 'load' });
       if (!resp || resp.status() >= 400) { brokenLinks.push(p); continue; }
-      const hrefs = await page.$$eval('a[href], link[href], img[src], script[src]', (els) =>
-        els.map((e) => e.getAttribute('href') ?? e.getAttribute('src') ?? ''));
+      const hrefs = await page.$$eval('a[href], link[href], img[src], script[src]', (els: Element[]) =>
+        els.map((e: Element) => e.getAttribute('href') ?? e.getAttribute('src') ?? ''));
       for (const h of hrefs) {
         if (!h.startsWith('/') || h.startsWith('//')) continue;
         const clean = h.split('#')[0].split('?')[0] || '/';
@@ -77,6 +77,7 @@ export async function checkSite(dist: string, shotsDir: string, min = 90): Promi
         if (await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) overflow.push(`${name}${p}`);
         const file = join(shotsDir, `${name}${p === '/' ? '' : p.replace(/\//g, '-').replace(/-$/, '')}.png`);
         await pg.screenshot({ path: file, fullPage: true });
+        if (p === '/') await pg.screenshot({ path: join(shotsDir, `${name}-top.png`) });
         screenshots.push(file);
       }
       await c.close();

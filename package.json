@@ -6,7 +6,23 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "db:init": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/init-db.ts"
+    "db:init": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/init-db.ts",
+    "leads": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/places.ts",
+    "analyse": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/analyse.ts",
+    "brief": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/brief.ts",
+    "build": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-site.ts",
+    "check": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/check-site.ts",
+    "preview": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/preview.ts",
+    "outreach": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/outreach.ts",
+    "inbox": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/inbox.ts",
+    "payments": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/payments.ts",
+    "finalize": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/finalize.ts",
+    "purge": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/purge.ts",
+    "daily": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/daily.ts",
+    "dashboard": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/dashboard.ts",
+    "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-site.ts --brief templates/demo/brief.json",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -18,11 +34,15 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "lighthouse": "^13.7.0",
+    "playwright": "^1.63.0",
     "qrcode": "^1.5.4",
     "stripe": "^23.2.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^7.0.2",
     "wrangler": "^4.171.0"
   }
 }

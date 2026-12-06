@@ -33,7 +33,7 @@ export async function draft(): Promise<void> {
   let mails = 0, letters = 0, noContact: string[] = [];
   for (const l of candidates('vorschau_gebaut')) {
     const findings = JSON.parse(l.findings) as Finding[];
-    const name = l.name!.replace(/\s*\(Teste\)\s*$/, '');
+    const name = (l.name ?? l.slug).replace(/\s*\(Teste\)\s*$/, '');
     if (l.market === 'DE') {
       await letter(l, name, findings);
       setStatus(db, l.id, 'entwurf');
@@ -63,7 +63,7 @@ export function followups(): void {
     .all(config.owner, `-${config.mail.followUpDays} days`) as (Row & { to_address: string })[];
   for (const l of due) {
     if (isBlocked(db, l.to_address)) continue;
-    const m = followUp({ name: l.name!.replace(/\s*\(Teste\)\s*$/, ''), findings: [], previewUrl: l.preview_url, lang: lang(l.market) });
+    const m = followUp({ name: (l.name ?? l.slug).replace(/\s*\(Teste\)\s*$/, ''), findings: [], previewUrl: l.preview_url, lang: lang(l.market) });
     db.prepare("INSERT INTO mails (lead_id, kind, direction, to_address, subject, body, html, state) VALUES (?, 'folgemail', 'out', ?, ?, ?, ?, 'entwurf')")
       .run(l.id, l.to_address, m.subject, m.text, m.html);
   }
@@ -106,6 +106,7 @@ export async function send(): Promise<{ sent: number; skipped: number; errors: s
       const id = await sendMail({ to: m.to_address, subject: m.subject, text: m.body, html: m.html });
       db.prepare("UPDATE mails SET state = 'gesendet', sent_at = datetime('now'), message_id = ? WHERE id = ?").run(id ?? null, m.id);
       if (m.kind === 'erstmail') setStatus(db, m.lead_id, 'gesendet');
+      if (m.kind === 'uebergabe') setStatus(db, m.lead_id, 'uebergeben');
       sent++;
       await new Promise((r) => setTimeout(r, 20000 + Math.random() * 40000)); // spread sends, looks human, protects reputation
     } catch (e) {

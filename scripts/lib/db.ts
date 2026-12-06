@@ -7,7 +7,7 @@ export const DB_PATH = process.env.DB_PATH ?? join(ROOT, 'data', 'leads.db');
 
 export type Lead = {
   id: number; place_id: string; slug: string; owner: string; market: string; category: string | null;
-  name: string | null; address: string | null; phone: string | null; website: string | null;
+  name: string | null; address: string | null; phone: string | null; website: string | null; website_kind: 'none' | 'social' | 'own' | null; maps_url: string | null;
   rating: number | null; rating_count: number | null; contact_email: string | null; email_source: string | null;
   status: string; places_fetched_at: string | null; created_at: string; updated_at: string;
 };
