@@ -37,6 +37,7 @@ export const config = {
     ms: { tenant: str('MS_TENANT_ID'), clientId: str('MS_CLIENT_ID'), secret: str('MS_CLIENT_SECRET') },
     gmail: { clientId: str('GMAIL_CLIENT_ID'), secret: str('GMAIL_CLIENT_SECRET'), refreshToken: str('GMAIL_REFRESH_TOKEN') },
     followUpDays: num('FOLLOWUP_AFTER_DAYS', 4),
+    phase1Until: str('PHASE1_UNTIL', '2099-01-01'),
   },
   stripe: {
     secret: str('STRIPE_SECRET_KEY'),
@@ -44,9 +45,9 @@ export const config = {
   },
   prices: {
     currency: str('PRICE_CURRENCY', 'BRL'),
-    basis: num('PRICE_BASIC', 499),
-    plus: num('PRICE_PLUS', 1490),
-    pro: num('PRICE_PRO', 2490),
+    basis: num('PRICE_BASIC', 497),
+    plus: num('PRICE_PLUS', 1497),
+    pro: num('PRICE_PRO', 2497),
     hosting: num('PRICE_HOSTING_MONTHLY', 49),
   },
   formUrl: str('CUSTOMER_FORM_URL'),

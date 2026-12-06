@@ -52,9 +52,12 @@ CREATE TABLE IF NOT EXISTS previews (
   id          INTEGER PRIMARY KEY,
   lead_id     INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
   url         TEXT,
+  project     TEXT,                            -- Cloudflare Pages project name
+  kind        TEXT NOT NULL DEFAULT 'preview' CHECK (kind IN ('preview','final')),
   template    TEXT,
+  screenshot  TEXT,
   lighthouse_mobile INTEGER,
-  expires_at  TEXT NOT NULL,                   -- delete after 30 days
+  expires_at  TEXT,                            -- previews: delete after 30 days
   deleted_at  TEXT,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -66,7 +69,9 @@ CREATE TABLE IF NOT EXISTS mails (
   direction   TEXT NOT NULL CHECK (direction IN ('out','in')),
   to_address  TEXT,
   subject     TEXT,
-  body        TEXT,
+  body        TEXT,                            -- plain text
+  html        TEXT,
+  message_id  TEXT,                            -- provider id, for threading/replies
   state       TEXT NOT NULL DEFAULT 'entwurf' CHECK (state IN ('entwurf','freigegeben','gesendet','fehler','empfangen')),
   classification TEXT CHECK (classification IN ('ja','frage','nein','abmelden')),
   approved_by TEXT,
