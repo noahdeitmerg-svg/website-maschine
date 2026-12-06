@@ -4,12 +4,15 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { ROOT } from './lib/config.ts';
-import { validateBrief, type Brief } from './lib/brief.ts';
+import { needsImageConsent, validateBrief, type Brief } from './lib/brief.ts';
 import { arg, escapeHtml } from './lib/util.ts';
 
-export function buildSite(briefPath: string, outDir?: string): string {
+export const LOCAL_ONLY_MARKER = '.local-only';
+
+/** local = build for showing in person only (owner photos without consent); deploy refuses such a dist. */
+export function buildSite(briefPath: string, outDir?: string, opts: { local?: boolean } = {}): string {
   const brief: Brief = JSON.parse(readFileSync(briefPath, 'utf8'));
-  const errs = validateBrief(brief);
+  const errs = validateBrief(brief, { publish: !opts.local });
   if (errs.length) throw new Error(`brief.json ungültig: ${errs.join('; ')}`);
   const siteDir = dirname(resolve(briefPath));
   const out = resolve(outDir ?? join(siteDir, 'dist'));
@@ -53,6 +56,9 @@ export function buildSite(briefPath: string, outDir?: string): string {
     const pages = ['', 'cardapio/', 'contato/', 'privacidade/'];
     writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>https://${brief.domain}/${p}</loc></url>`).join('')}</urlset>\n`);
   }
+  if (opts.local && needsImageConsent(brief)) {
+    writeFileSync(join(out, LOCAL_ONLY_MARKER), 'Owner photos without consent – show in person only, never deploy (rule 4).\n');
+  }
   return out;
 }
 
@@ -69,7 +75,8 @@ if (process.argv[1]?.endsWith('build-site.ts')) {
   const briefPath = arg('brief') ?? (slug ? join(ROOT, 'sites', slug, 'brief.json') : undefined);
   if (!briefPath) { console.error('--slug oder --brief angeben'); process.exit(2); }
   try {
-    const out = buildSite(briefPath, arg('out'));
-    console.log(`Gebaut: ${out}`);
+    const local = arg('local') === 'true';
+    const out = buildSite(briefPath, arg('out'), { local });
+    console.log(`Gebaut: ${out}${existsSync(join(out, LOCAL_ONLY_MARKER)) ? '  (NUR INTERN zeigen – enthält Fotos ohne Zustimmung, wird nicht veröffentlicht)' : ''}`);
   } catch (e) { console.error((e as Error).message); process.exit(1); }
 }

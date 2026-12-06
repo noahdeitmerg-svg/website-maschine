@@ -5,6 +5,7 @@ import { classify, stripQuoted } from '../scripts/lib/classify.ts';
 import { extractEmails, pickEmail, slugify, websiteKind } from '../scripts/lib/util.ts';
 import { validateBrief, toCategory, type Brief } from '../scripts/lib/brief.ts';
 import { buildMime } from '../scripts/lib/mailer.ts';
+import { detectLocale } from '../scripts/lib/locale.ts';
 
 test('websiteKind', () => {
   assert.equal(websiteKind(undefined), 'none');
@@ -65,4 +66,24 @@ test('mime has unsubscribe header and utf-8 subject', () => {
   const m = buildMime({ to: 'a@b.com', subject: 'Ideia de site – Maré', text: 'oi', html: '<b>oi</b>' }, 'me@x.com');
   assert.match(m, /List-Unsubscribe: <mailto:me@x.com\?subject=SAIR>/);
   assert.match(m, /Subject: =\?UTF-8\?B\?/);
+});
+
+test('locale follows the business location, not .env', () => {
+  assert.equal(detectLocale({ address: 'Av. Boa Viagem, 1000 – Boa Viagem, Recife – PE, 51020-000', fallback: 'DE' }).lang, 'pt-BR');
+  assert.equal(detectLocale({ placesCountry: 'DE', fallback: 'BR' }).market, 'DE');
+  assert.equal(detectLocale({ city: 'München, Deutschland' }).lang, 'de');
+  assert.equal(detectLocale({ phone: '+43 1 234567' }).market, 'DE'); // Austria → German, letters only
+  assert.equal(detectLocale({ website: 'https://cafe-x.de/' }).lang, 'de');
+  assert.equal(detectLocale({ placesCountry: 'US' }).lang, 'en');
+  assert.equal(detectLocale({ country: 'fr' }).market, 'FR'); // unknown market → never cold email (outreach letter path)
+  assert.equal(detectLocale({ fallback: 'BR' }).market, 'BR');
+});
+
+test('owner photos need consent before publishing (rule 4)', () => {
+  const base = { slug: 'x', mode: 'preview', lang: 'pt-BR', category: 'cafe', name: 'X', tagline: 't', intro: 'i', highlights: [], sources: {} } as Partial<Brief>;
+  const own = { ...base, images: { hero: '/img/site-01.webp', source: 'website' as const } };
+  assert.ok(validateBrief(own).some((e) => e.includes('consent')));
+  assert.deepEqual(validateBrief(own, { publish: false }), []);
+  assert.deepEqual(validateBrief({ ...own, images: { ...own.images, consent: { by: 'Dono via WhatsApp', at: '2026-12-06', how: 'WhatsApp' } } }), []);
+  assert.deepEqual(validateBrief({ ...base, images: { hero: '/img/ai-01.webp', source: 'ai' } }), []);
 });

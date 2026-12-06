@@ -11,7 +11,7 @@ System that finds local businesses, analyzes their web presence, builds a previe
 1. No secrets in chat, code, or commits. Everything in `.env` (gitignored). Humans enter values themselves.
 2. Never ask customers for hosting passwords. We host; customer sets a DNS record or invites us as collaborator.
 3. No Google Maps scraping. Only Google Places API (New) with own key. Store `place_id` indefinitely; other Places content only as short-lived cache (`places_fetched_at`).
-4. No third-party content published without consent. Previews: own copy, AI images clearly marked as examples, or placeholders. Real logos/photos/texts only after consent. Previews are `noindex`, never linked publicly, deleted after 30 days.
+4. No third-party content published without consent. Previews: own copy, AI images clearly marked as examples, or placeholders. Real logos/photos/texts only after consent (`images.consent` in brief; without it `build --local`, deploy refuses). Previews are `noindex`, never linked publicly, deleted after 30 days.
 5. No fake reviews, no invented imprint data. Imprint/privacy only from data the customer confirmed.
 6. Sending only after approval. Phase 1 (first 2 weeks): every mail is a draft, a human clicks "send". Later optional auto with daily cap.
 
@@ -43,6 +43,9 @@ Respect `PLACES_MAX_CALLS_PER_DAY`, `MAX_LEADS_PER_DAY`, `MAX_PREVIEWS_PER_DAY`,
 - Leads without own website rarely have a public email → no cold mail possible; they land in dashboard "Ohne E-Mail" (visit/call). This is most of the "no website" group.
 - Stripe is polled (`npm run payments`), no public webhook needed. `handleEvent` in payments.ts exists for a hosted setup.
 - `.br` apex domains need the nameserver route (Registro.br has no apex forwarding).
+
+## Locale
+- Market + site language come from the shop's location (`scripts/lib/locale.ts`), not from `.env MARKET` (that is only the fallback). Cold email only for BR/US; every other market gets letters.
 
 ## Decisions (Noah, 2026-12-06)
 - First market: BR. Test area: Recife, Boa Viagem – restaurants/cafés.

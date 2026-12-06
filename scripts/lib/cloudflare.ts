@@ -1,4 +1,5 @@
 // Cloudflare Pages: one project per site. wrangler for uploads, REST API for projects and domains.
+import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { config, ROOT } from './config.ts';
@@ -29,6 +30,7 @@ export async function ensureProject(name: string): Promise<void> {
 
 /** Deploys a static dir; returns the stable URL https://<name>.pages.dev */
 export async function deployDir(name: string, dir: string): Promise<string> {
+  if (existsSync(join(dir, '.local-only'))) throw new Error('Diese Seite enthält Fotos des Ladens ohne Zustimmung – nur intern zeigen, nicht veröffentlichen (Regel 4).');
   requireCloudflare();
   await ensureProject(name);
   const r = spawnSync(join(ROOT, 'node_modules', '.bin', 'wrangler'),

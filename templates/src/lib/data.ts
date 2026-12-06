@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import type { Brief } from '../../../scripts/lib/brief.ts';
 import { themeFor } from './themes';
 import { t } from './i18n';
@@ -35,3 +36,15 @@ export const ctaShort = ['restaurant', 'bar'].includes(brief.category) ? s.bookS
 export const closing = isFood ? { title: s.closingTitle, text: s.closingText }
   : ['workshop', 'trades'].includes(brief.category) ? s.closingQuote
   : brief.category === 'shop' ? s.closingShop : s.closingService;
+
+/** All photos in display order (hero first, no duplicates). Layouts take what they need from the front. */
+export const photos: string[] = [...new Set([brief.images?.hero, ...(brief.images?.gallery ?? [])].filter((x): x is string => !!x))];
+export const aiImages = !!brief.images && (brief.images.source === 'ai' || (!!brief.images.aiGenerated && !brief.images.source));
+export const altFor = (src: string) => brief.images?.alt?.[src] ?? '';
+const publicDir = join(dirname(import.meta.env.BRIEF_PATH), 'public');
+/** srcset with the 800w variant written by scripts/images.ts, if present. */
+export function srcsetFor(src: string, width: number): string | undefined {
+  const small = src.replace(/\.webp$/, '-800.webp');
+  if (small === src || !existsSync(join(publicDir, small))) return undefined;
+  return `${small} 800w, ${src} ${width}w`;
+}

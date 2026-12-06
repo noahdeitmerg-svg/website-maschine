@@ -34,7 +34,7 @@ export async function draft(): Promise<void> {
   for (const l of candidates('vorschau_gebaut')) {
     const findings = JSON.parse(l.findings) as Finding[];
     const name = (l.name ?? l.slug).replace(/\s*\(Teste\)\s*$/, '');
-    if (l.market === 'DE') {
+    if (l.market !== 'BR' && l.market !== 'US') { // DE/EU and unknown markets: no cold email, letter only
       await letter(l, name, findings);
       setStatus(db, l.id, 'entwurf');
       letters++;

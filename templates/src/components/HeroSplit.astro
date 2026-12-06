@@ -1,4 +1,6 @@
 ---
+import Photo from './Photo.astro';
+import { photos } from '../lib/data';
 // Split hero (salons, clinics, shops): calm, booking-first.
 import { brief, theme, s, ctaLabel, bookingHref, isFood } from '../lib/data';
 import Motif from './Motif.astro';
@@ -23,8 +25,8 @@ const steps = (brief.steps ?? []).slice(0, 3);
     </div>
     <div class="relative">
       <div class="relative aspect-[4/5] overflow-hidden rounded-brand bg-accent/15">
-        {brief.images?.hero ? (
-          <img src={brief.images.hero} alt="" width="800" height="1000" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" />
+        {photos[0] ? (
+          <Photo src={photos[0]} eager sizes="(min-width: 768px) 45vw, 100vw" />
         ) : (
           <>
             <Motif motif={theme.motif} class="absolute inset-0 h-full w-full text-accent/25" />

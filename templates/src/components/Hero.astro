@@ -1,4 +1,6 @@
 ---
+import Photo from './Photo.astro';
+import { photos } from '../lib/data';
 import { brief, theme, s, isFood, bookingHref, ctaLabel, ctaShort } from '../lib/data';
 import Motif from './Motif.astro';
 const initial = brief.name.replace(/^(the|o|a|os|as|der|die|das)\s+/i, '').trim().charAt(0).toUpperCase();
@@ -25,8 +27,8 @@ const today = brief.hours?.[0];
 
     <div class="relative mx-auto w-full max-w-[26rem]">
       <div class="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-brand bg-deep text-deep-ink">
-        {brief.images?.hero ? (
-          <img src={brief.images.hero} alt="" class="absolute inset-0 h-full w-full object-cover" width="800" height="1000" fetchpriority="high" />
+        {photos[0] ? (
+          <Photo src={photos[0]} eager sizes="(min-width: 768px) 26rem, 100vw" />
         ) : (
           <>
             <Motif motif={theme.motif} class="absolute inset-0 h-full w-full text-deep-ink/[0.13]" />

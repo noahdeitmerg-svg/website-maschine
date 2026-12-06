@@ -26,7 +26,7 @@ export type Brief = {
   socials?: { instagram?: string; facebook?: string; ifood?: string; tiktok?: string };
   booking?: { kind: 'whatsapp' | 'form' | 'phone' | 'url'; url?: string };
   mapQuery?: string;               // address string for the map facade
-  images?: { hero?: string; gallery?: string[]; aiGenerated?: boolean }; // paths in sites/<slug>/public
+  images?: Images;                 // paths in sites/<slug>/public, e.g. /img/site-01.webp
   legal?: {                        // ONLY customer-confirmed data (final mode)
     legalName?: string; taxId?: string; address?: string; email?: string; responsible?: string; confirmedAt?: string;
   };
@@ -34,6 +34,30 @@ export type Brief = {
   design?: { layout?: 'editorial' | 'arch' | 'split' | 'bold'; mode?: 'light' | 'dark'; accent?: string }; // overrides of the category theme
   sources: Record<string, string>; // field -> URL or "own copy" / "customer form <date>"
 };
+
+export type Images = {
+  hero?: string;
+  gallery?: string[];
+  alt?: Record<string, string>;    // path -> alt text (own words)
+  // where the pictures come from – decides where they may be shown (rule 4):
+  // website/customer = the business's own photos → need consent before anything is published
+  // ai = generated examples → allowed in previews, always labelled on the image
+  source?: 'website' | 'customer' | 'ai';
+  aiGenerated?: boolean;           // legacy flag, same as source: 'ai'
+  consent?: { by: string; at: string; how: string }; // who agreed, when (ISO date), how (e.g. "WhatsApp an Noah")
+};
+
+/** True when the brief shows pictures that belong to the business (not AI). */
+export function usesOwnerImages(b: Partial<Brief>): boolean {
+  const i = b.images;
+  if (!i || (!i.hero && !i.gallery?.length)) return false;
+  return !(i.source === 'ai' || (i.aiGenerated && !i.source));
+}
+
+/** Owner photos without recorded consent may only be built locally (shown in person), never deployed. */
+export function needsImageConsent(b: Partial<Brief>): boolean {
+  return usesOwnerImages(b) && !(b.images?.consent?.by && b.images.consent.at);
+}
 
 export const CATEGORY_MAP: Record<string, Category> = {
   restaurant: 'restaurant', brazilian_restaurant: 'restaurant', seafood_restaurant: 'restaurant', pizza_restaurant: 'restaurant',
@@ -49,7 +73,7 @@ export function toCategory(placesType?: string | null): Category {
   return CATEGORY_MAP[placesType] ?? (/restaurant/.test(placesType) ? 'restaurant' : /store|shop/.test(placesType) ? 'shop' : 'restaurant');
 }
 
-export function validateBrief(b: Partial<Brief>): string[] {
+export function validateBrief(b: Partial<Brief>, opts: { publish?: boolean } = {}): string[] {
   const errs: string[] = [];
   for (const k of ['slug', 'mode', 'lang', 'category', 'name', 'tagline', 'intro', 'highlights', 'sources'] as const) {
     if (b[k] === undefined || b[k] === '') errs.push(`missing ${k}`);
@@ -57,9 +81,10 @@ export function validateBrief(b: Partial<Brief>): string[] {
   if (b.whatsapp && !/^\d{10,15}$/.test(b.whatsapp)) errs.push('whatsapp must be digits with country code');
   if (b.design?.accent && !/^#[0-9a-f]{6}$/i.test(b.design.accent)) errs.push('design.accent must be a hex color like #c8553d');
   if (b.mode === 'final' && !b.legal?.confirmedAt) errs.push('final mode needs legal.confirmedAt (customer-confirmed data)');
-  if (b.mode === 'preview' && b.images && b.images.hero && !b.images.aiGenerated) {
-    errs.push('preview may only use AI/placeholder images (rule 4) – set images.aiGenerated or remove');
+  if ((opts.publish ?? true) && needsImageConsent(b)) {
+    errs.push('photos of the business need consent before publishing (rule 4) – set images.consent {by, at, how}, use AI images, or build with --local');
   }
+  if (b.images?.consent?.at && Number.isNaN(Date.parse(b.images.consent.at))) errs.push('images.consent.at must be an ISO date');
   for (const k of ['address', 'phone', 'email', 'hours', 'menu'] as const) {
     if (b[k] && !b.sources?.[k]) errs.push(`fact "${k}" needs a source`);
   }

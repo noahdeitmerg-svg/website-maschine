@@ -3,9 +3,11 @@
 // restaurant sites use (big image cards with a framed label) adapted to work with or without photos.
 import { brief, theme, s, ctaLabel, bookingHref, isFood } from '../lib/data';
 import Motif from './Motif.astro';
-const g = brief.images?.gallery ?? [];
+import Photo from './Photo.astro';
+import { photos } from '../lib/data';
+const g = photos;
 const tiles = [
-  { href: '/cardapio/', title: isFood ? s.nav.menu : s.nav.services, sub: brief.lang === 'pt-BR' ? 'Pratos, bebidas e preços' : brief.lang === 'de' ? 'Gerichte & Preise' : 'Dishes, drinks & prices', img: g[0], tone: 'bg-deep text-deep-ink', num: 'I' },
+  { href: '/cardapio/', title: isFood ? s.nav.menu : s.nav.services, sub: isFood ? (brief.lang === 'pt-BR' ? 'Pratos, bebidas e preços' : brief.lang === 'de' ? 'Gerichte & Preise' : 'Dishes, drinks & prices') : (brief.lang === 'pt-BR' ? 'Serviços e valores' : brief.lang === 'de' ? 'Leistungen & Preise' : 'Services & prices'), img: g[0], tone: 'bg-deep text-deep-ink', num: 'I' },
   { href: bookingHref(), title: ctaLabel, sub: brief.whatsapp ? (brief.lang === 'pt-BR' ? 'Em segundos pelo WhatsApp' : 'In seconds via WhatsApp') : (brief.lang === 'pt-BR' ? 'Ligue e garanta sua mesa' : 'Call to book'), img: g[1], tone: 'bg-accent text-accent-ink', num: 'II' },
   { href: '/#horarios', title: s.findUs, sub: brief.address?.split(/[–-]/)[0]?.trim() ?? s.hoursTitle, img: g[2], tone: 'bg-ink text-bg', num: 'III' },
 ];
@@ -28,7 +30,7 @@ const tiles = [
     {tiles.map((t, i) => (
       <a href={t.href} class:list={['group relative block aspect-[4/3] overflow-hidden rounded-[3px] sm:aspect-[4/5]', t.tone]}>
         {t.img ? (
-          <img src={t.img} alt="" loading={i ? 'lazy' : 'eager'} width="600" height="750" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+          <Photo src={t.img} eager={i === 0} sizes="(min-width: 640px) 33vw, 100vw" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
         ) : (
           <>
             <Motif motif={theme.motif} class="absolute inset-0 h-full w-full opacity-[0.14]" />

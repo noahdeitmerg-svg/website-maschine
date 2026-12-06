@@ -11,12 +11,13 @@ import Steps from '../components/Steps.astro';
 import Faq from '../components/Faq.astro';
 import HoursMap from '../components/HoursMap.astro';
 import Closing from '../components/Closing.astro';
+import Gallery from '../components/Gallery.astro';
 import { theme } from '../lib/data';
 const L = theme.layout;
 ---
 <Layout>
-  {L === 'editorial' && <><HeroEditorial /><Statement /><Menu limit={8} /><Highlights /><HoursMap /><Closing /></>}
-  {L === 'arch' && <><Hero /><Highlights /><Menu limit={8} /><HoursMap /><Closing /></>}
-  {L === 'split' && <><HeroSplit /><Menu limit={8} /><Highlights /><Faq /><HoursMap /><Closing /></>}
-  {L === 'bold' && <><HeroBold /><Menu limit={9} /><Steps /><Faq /><HoursMap /><Closing /></>}
+  {L === 'editorial' && <><HeroEditorial /><Statement /><Menu limit={8} /><Highlights /><Gallery skip={3} /><HoursMap /><Closing /></>}
+  {L === 'arch' && <><Hero /><Highlights /><Menu limit={8} /><Gallery /><HoursMap /><Closing /></>}
+  {L === 'split' && <><HeroSplit /><Menu limit={8} /><Highlights /><Gallery /><Faq /><HoursMap /><Closing /></>}
+  {L === 'bold' && <><HeroBold /><Menu limit={9} /><Steps /><Gallery /><Faq /><HoursMap /><Closing /></>}
 </Layout>

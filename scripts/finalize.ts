@@ -43,7 +43,13 @@ export async function finalize(slug: string, opts: { zip?: boolean } = {}) {
     domain: c.domain,
     sources: { ...preview.sources, ...Object.fromEntries(Object.keys(c.overrides ?? {}).map((k) => [k, `customer form ${c.confirmedAt}`])), legal: `customer form ${c.confirmedAt}` },
   };
-  if (final.images && !c.imagesConsent && !final.images.aiGenerated) delete final.images;
+  // owner photos: only with the customer's consent from the form; AI examples are dropped on the final site
+  if (final.images) {
+    const ai = final.images.source === 'ai' || (final.images.aiGenerated && !final.images.source);
+    if (ai) delete final.images;
+    else if (c.imagesConsent) final.images = { ...final.images, consent: final.images.consent ?? { by: 'customer form', at: c.confirmedAt, how: 'imagesConsent in customer form' } };
+    else delete final.images;
+  }
   if (final.menuNote && c.overrides?.menu) delete final.menuNote;
   const errs = validateBrief(final);
   if (errs.length) throw new Error(`final brief ungültig: ${errs.join('; ')}`);

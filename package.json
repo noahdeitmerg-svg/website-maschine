@@ -24,6 +24,7 @@
     "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/demo-all.ts",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "typecheck": "tsc --noEmit -p .",
+    "images": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/images.ts",
     "new-site": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/new-site.ts"
   },
   "dependencies": {
@@ -38,6 +39,7 @@
     "lighthouse": "^13.7.0",
     "playwright": "^1.63.0",
     "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
     "stripe": "^23.2.0",
     "tailwindcss": "^4.3.5"
   },

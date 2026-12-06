@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { config, ROOT } from './lib/config.ts';
 import { openDb, getLead, type Lead } from './lib/db.ts';
+import { countryToMarket } from './lib/locale.ts';
 import { toCategory, validateBrief, type Brief, type Lang } from './lib/brief.ts';
 import { defaultCopy, defaultSteps } from './lib/copy.ts';
 import { arg } from './lib/util.ts';
@@ -12,7 +13,7 @@ import { arg } from './lib/util.ts';
 type Raw = { socials: string[]; pages: { url: string; title: string; text: string }[] };
 
 export function draftBrief(lead: Lead): Brief {
-  const lang: Lang = lead.market === 'BR' ? 'pt-BR' : lead.market === 'DE' ? 'de' : 'en';
+  const lang: Lang = countryToMarket(lead.market).lang;
   const category = toCategory(lead.category);
   const copy = defaultCopy(category, lang);
   const rawPath = join(ROOT, 'sites', lead.slug, 'research-raw.json');

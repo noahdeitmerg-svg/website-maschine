@@ -45,6 +45,7 @@ Täglich automatisch am eigenen PC: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd 
 | `npm run daily` | Alles oben in Reihenfolge, mit Tageslimits |
 | `npm run dashboard` | Übersicht + Freigabe im Browser |
 | `npm run server` | Dashboard + Zeitplan 24/7 (für den Server) |
+| `npm run images -- --slug x` | Fotos + Markenfarbe von der bisherigen Website holen |
 | `npm run new-site -- --name "X" --city Recife` | Einen Laden anlegen (Basis für den Skill unten) |
 
 Mit Claude Code geht alles auch per Satz: „finde 20 Cafés in Boa Viagem“, „zeig mir die Entwürfe“, „Bistrô X hat bezahlt, mach fertig“ – die Skills in `.claude/skills/` übernehmen.
@@ -59,6 +60,6 @@ Mit Claude Code geht alles auch per Satz: „finde 20 Cafés in Boa Viagem“, �
 - **Brasilien**: E-Mail an veröffentlichte Firmenadressen mit berechtigtem Interesse (LGPD), echte Absenderangaben, „SAIR“ sofort beachten. WhatsApp nur, wenn der Betrieb zuerst schreibt.
 - **USA**: CAN-SPAM – echte Absender- + Postadresse, Abmeldung.
 - **Deutschland**: keine Kalt-Mails (§ 7 UWG) → nur Brief (`brief-de.pdf` mit QR-Code).
-- Vorschauen: `noindex`, nicht verlinkt, nach 30 Tagen gelöscht, nur eigene Texte/KI-Bilder.
+- Vorschauen: `noindex`, nicht verlinkt, nach 30 Tagen gelöscht, eigene Texte, KI-Bilder (markiert) oder Fotos des Ladens nur mit dessen Zustimmung (sonst nur lokal zum Zeigen vor Ort).
 - Google: nur offizielle Places API; nur `place_id` dauerhaft, Rest nach 30 Tagen gelöscht.
 - Steuern/Gewerbe: Noah mit Steuerberater. Das System erzeugt nur Rechnungsdaten.
