@@ -25,6 +25,8 @@ Leads finden → Analyse/Score → Briefing → Vorschau (Cloudflare) → Mail-E
 9. Testen ohne echte Schlüssel: `npm test` (muss grün sein), `npm run demo` (Beispiel-Website in `templates/demo/dist`).
 10. Erster echter Lauf: `npm run daily -- --git`, dann `npm run dashboard` → http://127.0.0.1:4321 → „Freigabe“ → Mails lesen, freigeben, senden.
 
+**Lokal auf Windows:** siehe [docs/lokal-windows.md](docs/lokal-windows.md).
+
 **24/7 auf einem Server (empfohlen):** siehe [docs/server.md](docs/server.md) – `docker compose up -d --build`, Dashboard mit Login von überall.
 
 Täglich automatisch am eigenen PC: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd /pfad/website-maschine && npm run daily -- --git >> data/runs/cron.log 2>&1`; Windows: Aufgabenplanung → „npm run daily -- --git“ im Repo-Ordner.

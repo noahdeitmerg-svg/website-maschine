@@ -63,7 +63,7 @@ export async function finalize(slug: string, opts: { zip?: boolean } = {}) {
   const check = await checkSite(dist, join(finalDir, 'check'), 90);
   if (!check.ok) throw new Error(`Qualitäts-Check nicht bestanden: ${JSON.stringify(check.lighthouse)} ${check.brokenLinks.join(',')} ${check.overflow.join(',')} ${check.consoleErrors.join(',')}`);
 
-  if (opts.zip) spawnSync('zip', ['-qr', join(dir, 'site.zip'), '.'], { cwd: dist });
+  if (opts.zip) spawnSync(process.platform === 'win32' ? 'tar' : 'zip', process.platform === 'win32' ? ['-a', '-cf', join(dir, 'site.zip'), '.'] : ['-qr', join(dir, 'site.zip'), '.'], { cwd: dist });
 
   const project = `s-${slug}`.slice(0, 58);
   const url = await deployDir(project, dist);

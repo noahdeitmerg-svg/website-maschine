@@ -19,7 +19,7 @@ export function buildSite(briefPath: string, outDir?: string, opts: { local?: bo
   mkdirSync(join(siteDir, 'public'), { recursive: true });
   rmSync(out, { recursive: true, force: true });
 
-  const r = spawnSync(join(ROOT, 'node_modules', '.bin', 'astro'), ['build', '--root', join(ROOT, 'templates'), '--silent'], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--root', join(ROOT, 'templates'), '--silent'], {
     cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8',
     env: { ...process.env, BRIEF: resolve(briefPath), OUT: out, ASTRO_TELEMETRY_DISABLED: '1' },
   });

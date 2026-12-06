@@ -33,8 +33,8 @@ export async function deployDir(name: string, dir: string): Promise<string> {
   if (existsSync(join(dir, '.local-only'))) throw new Error('Diese Seite enthält Fotos des Ladens ohne Zustimmung – nur intern zeigen, nicht veröffentlichen (Regel 4).');
   requireCloudflare();
   await ensureProject(name);
-  const r = spawnSync(join(ROOT, 'node_modules', '.bin', 'wrangler'),
-    ['pages', 'deploy', dir, '--project-name', name, '--branch', 'main', '--commit-dirty=true'], {
+  const r = spawnSync(process.execPath,
+    [join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js'), 'pages', 'deploy', dir, '--project-name', name, '--branch', 'main', '--commit-dirty=true'], {
       cwd: ROOT, encoding: 'utf8',
       env: { ...process.env, CLOUDFLARE_API_TOKEN: config.cloudflare.token, CLOUDFLARE_ACCOUNT_ID: config.cloudflare.accountId, WRANGLER_SEND_METRICS: 'false' },
     });
