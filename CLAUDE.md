@@ -36,3 +36,8 @@ Respect `PLACES_MAX_CALLS_PER_DAY`, `MAX_LEADS_PER_DAY`, `MAX_PREVIEWS_PER_DAY`,
 - Node >= 22.18, TypeScript run directly by node (no build step), SQLite via `node:sqlite` at `data/leads.db`.
 - Sites: Astro + Tailwind, one folder per lead in `sites/<slug>/`.
 - Skills in `.claude/skills/`: lead-finden, analyse, recherche, website-bauen, anschreiben, abschluss.
+
+## Decisions (Noah, 2026-12-06)
+- First market: BR. Test area: Recife, Boa Viagem – restaurants/cafés.
+- Data source: hybrid. Google Places only to discover (store `place_id` + website URL as pointer). Name/address/phone/email are taken from the business's own website/imprint and stored with source. Places-derived fields in `leads` are cache only and must be cleared after 30 days (`places_fetched_at`).
+- Hosting: Cloudflare Pages.
