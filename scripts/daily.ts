@@ -35,7 +35,7 @@ async function main() {
   node('brief.ts');
   if (arg('claude-briefs') === 'true') {
     // Let Claude improve the drafted briefs (copy, menu, highlights) following the recherche skill.
-    const r = spawnSync('claude', ['-p', 'Nutze den Skill recherche für alle Leads mit Status analysiert, (sites/<slug>/brief.json verbessern). Halte dich an CLAUDE.md.',
+    const r = spawnSync('claude', ['-p', 'Nutze den Skill recherche für alle Leads mit Status analysiert (sites/<slug>/brief.json verbessern). Halte dich an CLAUDE.md.',
       '--allowedTools', 'Read,Write,Edit,Bash(node scripts/*)'], { cwd: ROOT, encoding: 'utf8', timeout: 30 * 60e3 });
     say(`claude recherche: ${r.status === 0 ? 'ok' : (r.stderr || 'nicht verfügbar').slice(0, 300)}`);
   }
