@@ -17,6 +17,7 @@ export function openDb(): DatabaseSync {
   if (cached) return cached;
   mkdirSync(dirname(DB_PATH), { recursive: true });
   const db = new DatabaseSync(DB_PATH);
+  db.exec('PRAGMA busy_timeout = 5000'); // dashboard and its background jobs write to the same file
   db.exec(readFileSync(join(ROOT, 'scripts', 'schema.sql'), 'utf8'));
   cached = db;
   return db;

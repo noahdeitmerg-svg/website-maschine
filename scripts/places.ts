@@ -5,6 +5,8 @@ import { config, requireEnv } from './lib/config.ts';
 import { openDb, useQuota, usedToday, QuotaError } from './lib/db.ts';
 import { claim, claimedBy } from './lib/shared.ts';
 import { arg, slugify, websiteKind } from './lib/util.ts';
+import { detectLocale } from './lib/locale.ts';
+import type { DatabaseSync } from 'node:sqlite';
 
 const FIELDS = [
   'places.id', 'places.displayName', 'places.formattedAddress', 'places.nationalPhoneNumber',
@@ -12,7 +14,7 @@ const FIELDS = [
   'places.googleMapsUri', 'places.businessStatus',
 ].join(',');
 
-type Place = {
+export type Place = {
   id: string; displayName?: { text: string }; formattedAddress?: string; nationalPhoneNumber?: string;
   websiteUri?: string; rating?: number; userRatingCount?: number; primaryType?: string;
   googleMapsUri?: string; businessStatus?: string;
@@ -32,6 +34,52 @@ export async function searchNearby(category: string): Promise<Place[]> {
   });
   if (!res.ok) throw new Error(`Places API ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return ((await res.json()) as { places?: Place[] }).places ?? [];
+}
+
+/** City search for the dashboard ("Cafés in Siegen"). PLACES_FIXTURE=<file> replaces the API call in tests. */
+export async function searchText(query: string, includedType?: string): Promise<Place[]> {
+  if (process.env.PLACES_FIXTURE) return (JSON.parse(readFileSync(process.env.PLACES_FIXTURE, 'utf8')) as { places: Place[] }).places;
+  const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': config.placesKey, 'X-Goog-FieldMask': FIELDS },
+    body: JSON.stringify({ textQuery: query, pageSize: 20, ...(includedType ? { includedType } : {}) }),
+  });
+  if (!res.ok) throw new Error(`Places API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  return ((await res.json()) as { places?: Place[] }).places ?? [];
+}
+
+/** Store places as leads (own territory only, daily lead cap). Returns the lead ids of this batch, including ones we already had. */
+export function storePlaces(db: DatabaseSync, places: (Place & { _cat?: string })[], opts: { max: number; dry?: boolean; marketFromAddress?: boolean }): { added: number; skipped: number; leadIds: number[] } {
+  const insert = db.prepare(`INSERT INTO leads (place_id, slug, owner, market, category, name, address, phone, website,
+      website_kind, maps_url, rating, rating_count, places_fetched_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(place_id) DO NOTHING`);
+  const room = Math.max(0, config.caps.leads - usedToday(db, 'lead'));
+  let added = 0, skipped = 0;
+  const leadIds: number[] = [];
+  const seen = new Set<string>();
+  for (const p of [...places].sort((a, b) => priority(a) - priority(b))) {
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') { skipped++; continue; }
+    const other = claimedBy(p.id);
+    if (other && other !== config.owner) { skipped++; continue; }
+    const have = db.prepare('SELECT id, owner FROM leads WHERE place_id = ?').get(p.id) as { id: number; owner: string } | undefined;
+    if (have) { if (have.owner === config.owner) leadIds.push(have.id); skipped++; continue; }
+    if (added >= Math.min(opts.max, room)) continue;
+    const name = p.displayName?.text ?? 'Sem nome';
+    let slug = slugify(name);
+    if (db.prepare('SELECT 1 FROM leads WHERE slug = ?').get(slug)) slug = `${slug}-${p.id.slice(-5).toLowerCase()}`;
+    if (opts.dry) { console.log(`[dry] ${name} | ${websiteKind(p.websiteUri)} | ${p.websiteUri ?? '-'}`); added++; continue; }
+    const market = opts.marketFromAddress ? detectLocale({ address: p.formattedAddress, phone: p.nationalPhoneNumber, website: websiteKind(p.websiteUri) === 'own' ? p.websiteUri : null, fallback: config.market }).market : config.market;
+    const r = insert.run(p.id, slug, config.owner, market, p.primaryType ?? p._cat ?? null, name, p.formattedAddress ?? null,
+      p.nationalPhoneNumber ?? null, p.websiteUri ?? null, websiteKind(p.websiteUri), p.googleMapsUri ?? null,
+      p.rating ?? null, p.userRatingCount ?? null);
+    leadIds.push(Number(r.lastInsertRowid));
+    claim(p.id, config.owner);
+    useQuota(db, 'lead', Number.MAX_SAFE_INTEGER);
+    added++;
+  }
+  return { added, skipped, leadIds };
 }
 
 /** Lower = contact first. No website > social-only > own site. Ratings only a weak extra signal. */
@@ -65,31 +113,7 @@ async function main() {
     all.push(...places.map((p) => ({ ...p, _cat: cat })));
   }
 
-  const insert = db.prepare(`INSERT INTO leads (place_id, slug, owner, market, category, name, address, phone, website,
-      website_kind, maps_url, rating, rating_count, places_fetched_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(place_id) DO NOTHING`);
-  const room = Math.max(0, config.caps.leads - usedToday(db, 'lead'));
-  let added = 0, skipped = 0;
-  const seen = new Set<string>();
-  for (const p of all.sort((a, b) => priority(a) - priority(b))) {
-    if (seen.has(p.id)) continue;
-    seen.add(p.id);
-    if (added >= Math.min(max, room)) break;
-    if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') { skipped++; continue; }
-    const other = claimedBy(p.id);
-    if (other && other !== config.owner) { skipped++; continue; }
-    if (db.prepare('SELECT 1 FROM leads WHERE place_id = ?').get(p.id)) { skipped++; continue; }
-    const name = p.displayName?.text ?? 'Sem nome';
-    let slug = slugify(name);
-    if (db.prepare('SELECT 1 FROM leads WHERE slug = ?').get(slug)) slug = `${slug}-${p.id.slice(-5).toLowerCase()}`;
-    if (dry) { console.log(`[dry] ${name} | ${websiteKind(p.websiteUri)} | ${p.websiteUri ?? '-'}`); added++; continue; }
-    insert.run(p.id, slug, config.owner, config.market, p.primaryType ?? p._cat, name, p.formattedAddress ?? null,
-      p.nationalPhoneNumber ?? null, p.websiteUri ?? null, websiteKind(p.websiteUri), p.googleMapsUri ?? null,
-      p.rating ?? null, p.userRatingCount ?? null);
-    claim(p.id, config.owner);
-    useQuota(db, 'lead', Number.MAX_SAFE_INTEGER);
-    added++;
-  }
+  const { added, skipped } = storePlaces(db, all, { max, dry });
   console.log(`Neue Leads: ${added}, übersprungen: ${skipped}, API-Abrufe heute: ${usedToday(db, 'places_call')}/${config.caps.places}`);
 }
 

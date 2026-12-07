@@ -15,3 +15,7 @@ templates/demo/*/public/
 templates/.astro/
 .wrangler/
 data/runs/
+
+# presentation video: built file and real third-party screenshots stay local
+docs/video/local/
+docs/video/*.mp4

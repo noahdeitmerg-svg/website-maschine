@@ -134,3 +134,17 @@ test('factcheck: facts must be on the shop\'s own website', async () => {
   assert.equal(factcheck({ ...b, phone: '+49 151 99999999' }, raw).length, 1);
   assert.equal(factcheck({ ...b, menu: [{ section: 'Bohnen', items: [{ name: 'RARE Burundi Izuba', price: '9,90 €' }] }] }, raw).length, 1);
 });
+
+test('city search: stores only open shops, respects the per-search limit, trades map to the trades template', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync } = await import('node:fs');
+  const { storePlaces } = await import('../scripts/places.ts');
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync('scripts/schema.sql', 'utf8'));
+  const p = (id: string, extra = {}) => ({ id, displayName: { text: `Laden ${id}` }, formattedAddress: 'Marktstr. 1, 57072 Siegen, Deutschland', ...extra });
+  const r = storePlaces(db, [p('a'), p('b'), p('c', { businessStatus: 'CLOSED_PERMANENTLY' }), p('a')], { max: 1, dry: true, marketFromAddress: true });
+  assert.equal(r.added, 1);   // limit of this search
+  assert.equal(r.skipped, 1); // the closed shop
+  assert.equal(toCategory('roofing_contractor'), 'trades');
+  assert.equal(detectLocale({ address: 'Marktstr. 1, 57072 Siegen, Deutschland' }).market, 'DE'); // German shops get letters, not email
+});

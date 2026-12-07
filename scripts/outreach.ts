@@ -35,9 +35,10 @@ const lang = (market: string) => (market === 'US' ? 'en' : 'pt-BR') as 'pt-BR' |
 /** Letters drafted but not posted yet – their cost is already reserved. */
 const pendingLetters = () => (db.prepare("SELECT count(*) AS n FROM mails WHERE kind = 'brief' AND state = 'entwurf'").get() as { n: number }).n;
 
-export async function draft(): Promise<void> {
+export async function draft(onlyLeadId?: number): Promise<{ mails: number; letters: number; noContact: string[] }> {
   let mails = 0, letters = 0, noContact: string[] = [];
   for (const l of candidates('vorschau_gebaut')) {
+    if (onlyLeadId && l.id !== onlyLeadId) continue;
     const findings = JSON.parse(l.findings) as Finding[];
     const name = (l.name ?? l.slug).replace(/\s*\(Teste\)\s*$/, '');
     if (l.market !== 'BR' && l.market !== 'US') { // DE/EU and unknown markets: no cold email, letter only
@@ -58,6 +59,7 @@ export async function draft(): Promise<void> {
   }
   console.log(`Entwürfe: ${mails} Mails, ${letters} Briefe.`);
   if (noContact.length) console.log(`Ohne E-Mail (nur persönlich/telefonisch möglich): ${noContact.join('; ')}`);
+  return { mails, letters, noContact };
 }
 
 export function followups(): void {

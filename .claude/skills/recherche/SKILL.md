@@ -5,6 +5,7 @@ description: Turn analysed leads into a strong sites/<slug>/brief.json (copy, me
 
 # recherche
 
+0. If `sites/<slug>/wuensche.md` exists (change requests / customer wishes entered in the dashboard under „Ansehen und prüfen“), apply them to the brief first. Facts in there count as source "Noah <date>" only if Noah wrote them; customer facts still need the customer's confirmation (rule 5).
 1. `npm run brief` creates a draft `sites/<slug>/brief.json` (schema: `scripts/lib/brief.ts`). It never invents facts.
 2. Improve it by hand (you, Claude):
    - Read `sites/<slug>/research-raw.json` (text of their own website) and the lead row.

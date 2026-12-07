@@ -79,7 +79,7 @@ export const CATEGORY_MAP: Record<string, Category> = {
 
 export function toCategory(placesType?: string | null): Category {
   if (!placesType) return 'restaurant';
-  return CATEGORY_MAP[placesType] ?? (/restaurant/.test(placesType) ? 'restaurant' : /store|shop/.test(placesType) ? 'shop' : 'restaurant');
+  return CATEGORY_MAP[placesType] ?? (/restaurant/.test(placesType) ? 'restaurant' : /store|shop/.test(placesType) ? 'shop' : /contractor|roof|carpent|handyman|hvac/.test(placesType) ? 'trades' : 'restaurant');
 }
 
 export function validateBrief(b: Partial<Brief>, opts: { publish?: boolean } = {}): string[] {

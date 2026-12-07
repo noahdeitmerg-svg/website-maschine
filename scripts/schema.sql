@@ -122,3 +122,17 @@ CREATE TABLE IF NOT EXISTS lead_variant (
   variant     TEXT NOT NULL CHECK (variant IN ('A','B')),
   assigned_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- dashboard city searches ("Cafés in Siegen") and the leads each one returned
+CREATE TABLE IF NOT EXISTS searches (
+  id         INTEGER PRIMARY KEY,
+  city       TEXT NOT NULL,
+  category   TEXT NOT NULL,
+  owner      TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS search_leads (
+  search_id INTEGER NOT NULL REFERENCES searches(id) ON DELETE CASCADE,
+  lead_id   INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  PRIMARY KEY (search_id, lead_id)
+);

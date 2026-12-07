@@ -35,7 +35,7 @@ Respect `PLACES_MAX_CALLS_PER_DAY`, `MAX_LEADS_PER_DAY`, `MAX_PREVIEWS_PER_DAY`,
 ## Tech
 - Node >= 22.18, TypeScript run directly by node (no build step), SQLite via `node:sqlite` at `data/leads.db`.
 - One Astro + Tailwind project in `templates/` renders every site from `sites/<slug>/brief.json` (schema `scripts/lib/brief.ts`).
-- Scripts in `scripts/` (see README "Befehle"); `npm run daily` runs the pipeline; `npm run dashboard` = approval UI; `npm run server` = dashboard + schedule for 24/7 (Docker: `compose.yml`, `docs/server.md`; public dashboard requires `DASHBOARD_PASSWORD`).
+- Scripts in `scripts/` (see README "Befehle"); `npm run daily` runs the pipeline; `npm run dashboard` = "Vitrine Zentrale" (city search → build → review with wishes in `sites/<slug>/wuensche.md` → offer draft, plus approval UI); `npm run server` = dashboard + schedule for 24/7 (Docker: `compose.yml`, `docs/server.md`; public dashboard requires `DASHBOARD_PASSWORD`).
 - Skills in `.claude/skills/`: lead-finden, analyse, recherche, website-bauen, anschreiben, abschluss, website-fuer-laden (one shop → one AskUserQuestion → finished, checked site).
 - Before committing: `npm test` and `npm run typecheck` must pass.
 

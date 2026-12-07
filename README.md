@@ -45,7 +45,7 @@ Täglich automatisch am eigenen PC: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd 
 | `npm run finalize -- --slug x` | Fertige Seite live + DNS-Anleitung + Übergabe |
 | `npm run purge` | Vorschauen > 30 Tage löschen, Google-Cache leeren |
 | `npm run daily` | Alles oben in Reihenfolge, mit Tageslimits |
-| `npm run dashboard` | Übersicht + Freigabe im Browser |
+| `npm run dashboard` | „Vitrine Zentrale“ im Browser: „Neu suchen“ (Stadt + Branche → Läden → Website bauen → prüfen, Wünsche eintragen → Angebot als Entwurf), Übersicht, Freigabe |
 | `npm run server` | Dashboard + Zeitplan 24/7 (für den Server) |
 | `npm run images -- --slug x` | Fotos + Markenfarbe von der bisherigen Website holen |
 | `npm run stock -- --slug x --query "..."` | Kostenlose Stockfotos (Pexels/Pixabay), wenn Higgsfield leer ist |
