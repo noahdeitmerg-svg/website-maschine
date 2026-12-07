@@ -49,7 +49,7 @@ async function main() {
       if (deploy) useQuota(db, 'preview', config.caps.previews);
       const r = await makePreview(lead, { deploy, min, fake: arg('fake-deploy') === 'true' });
       if (r.ok) console.log(`${lead.slug}: ✓ Lighthouse ${r.check.lighthouse.perf} ${r.url ?? '(nicht deployt)'}`);
-      else console.log(`${lead.slug}: ✗ Qualitäts-Check: ${JSON.stringify({ lh: r.check.lighthouse, links: r.check.brokenLinks, overflow: r.check.overflow, js: r.check.consoleErrors })}`);
+      else console.log(`${lead.slug}: ✗ Qualitäts-Check nicht bestanden: Tempo ${r.check.lighthouse.perf ?? '?'} von 100 (nötig ${min}), kaputte Links ${r.check.brokenLinks.length}, Überbreite ${r.check.overflow.length}, Skript-Fehler ${r.check.consoleErrors.length}`);
     } catch (e) {
       if (e instanceof QuotaError) { console.log(e.message); break; }
       console.error(`${lead.slug}: Fehler – ${(e as Error).message}`);

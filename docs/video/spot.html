@@ -60,9 +60,13 @@ h1{font-size:96px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-
 .ck{display:flex;align-items:center;gap:26px;padding:28px 32px;background:var(--card);border:1px solid var(--line);border-radius:22px;font-size:40px;font-weight:600;margin-bottom:20px}
 .cb{width:58px;height:58px;border-radius:14px;border:3px solid var(--soft);flex:none;position:relative}
 .cb i{position:absolute;inset:-3px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:#fff;font-style:normal;font-size:40px;font-weight:800}
+.dash{position:absolute;left:84px;right:84px;border-radius:30px;overflow:hidden;border:2px solid rgba(233,240,230,.28);background:#0e1712;box-shadow:0 40px 90px rgba(0,0,0,.5)}
+.dash img{position:absolute;left:0;top:0;width:100%;display:block}
+.rg{position:absolute;border-radius:40px;border:6px solid var(--mark);opacity:0;z-index:2}
 #vig{position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
 #sweep{position:absolute;top:-300px;left:-900px;width:700px;height:2600px;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(240,255,235,.055),transparent);pointer-events:none;z-index:7}
 #prog{position:absolute;left:84px;right:84px;top:110px;height:6px;border-radius:3px;background:rgba(233,240,230,.14);z-index:7;overflow:hidden}#prog i{display:block;height:100%;background:var(--mark);transform-origin:left}
+#flash{position:absolute;inset:0;background:#f4ffe9;opacity:0;pointer-events:none;z-index:8}
 #black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9}
 </style></head><body>
 <div class="bgl" id="bgl"></div>
@@ -83,8 +87,9 @@ h1{font-size:96px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-
    <div class="sc" data-at="0.99"><div class="top"><b style="color:#6d7b71">Café am Markt</b><span class="n" style="color:#6d7b71" data-count="15" data-from="1.12">0</span></div><div class="bar low"><i data-bar=".15" data-from="1.12"></i></div></div>
   </div></div></section>
 
-<section class="s" data-t="18,24"><div class="in"><p class="st" data-at="0.12">Station 3 von 8</p><h1 data-at="0.22">Jede Angabe wird gegengeprüft</h1><p class="sub" data-at="0.43">Stimmt etwas nicht, wird nicht gebaut.</p>
-  <div class="vis"><div class="term"><div data-at="0.62">npm run factcheck</div><div data-at="0.93" class="ok">✓ Telefon und E-Mail</div><div data-at="1.12" class="ok">✓ Adresse</div><div data-at="1.3" class="ok">✓ Öffnungszeiten</div><div data-at="1.49" class="ok">✓ Produkte und Preise</div></div></div></div></section>
+<section class="s" data-t="18,24"><div class="in"><p class="st" data-at="0.12">Station 3 von 8</p><h1 data-at="0.22">Jede Angabe wird gegengeprüft</h1><p class="sub" data-at="0.43">Was nicht belegt ist, siehst du vor dem Angebot.</p>
+  <div class="vis" style="top:800px"><div class="sc" data-at="0.6"><div class="top"><b>Fakten gegenprüfen</b><span class="n" style="color:var(--mark)">läuft</span></div><div class="bar"><i data-bar="1" data-from="0.9" style="background:var(--mark)"></i></div></div>
+  <div class="ck" data-at="0.8"><span class="cb"><i data-tick="1.2">✓</i></span>Telefon und E-Mail</div><div class="ck" data-at="0.95"><span class="cb"><i data-tick="1.5">✓</i></span>Adresse</div><div class="ck" data-at="1.1"><span class="cb"><i data-tick="1.8">✓</i></span>Öffnungszeiten</div><div class="ck" data-at="1.25"><span class="cb"><i data-tick="2.1">✓</i></span>Produkte und Preise</div></div></div></section>
 
 <section class="s" data-t="24,30"><div class="in"><p class="st" data-at="0.12">Station 4 von 8</p><h1 data-at="0.22">Vorher. Nachher.</h1><p class="sub" data-at="0.43">Echtes Beispiel: Kaffeeschreinerei, Haigerseelbach.</p>
   <div id="bOld"><div class="badge old" data-at="0.8">Vorher</div></div><div class="badge" id="bNew">Nachher: Tempo 98</div>
@@ -96,8 +101,8 @@ h1{font-size:96px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-
    <div class="paper" data-at="0.87"><span class="tag">Brasilien</span><b>E-Mail</b>Auf Portugiesisch, mit Abmelde-Link in jeder Mail.</div>
   </div></div></div></section>
 
-<section class="s" data-t="36,42"><div class="in"><p class="st" data-at="0.12">Station 6 von 8</p><h1 data-at="0.22">Du siehst die Vorschau an und gibst frei</h1><p class="sub" data-at="0.43">Ohne deinen Klick verlässt nichts das Haus.</p>
-  <div class="vis" style="top:980px"><div style="position:relative" data-at="0.68"><div class="btn" id="btn">Freigeben und senden</div><div class="ring" id="ring"></div></div></div></div></section>
+<section class="s" data-t="36,42"><div class="in"><p class="st" data-at=".12">Station 6 von 8</p><h1 data-at=".22">Ansehen, Wünsche eintragen, fertig</h1><p class="sub" data-at=".43">Ohne deinen Klick verlässt nichts das Haus.</p>
+  <div class="dash" style="top:740px;height:1060px" data-at=".5"><img id="rv" src="shots/f-pruefen.png"><div class="rg" id="ring" style="left:39px;top:880px;width:322px;height:66px"></div><img id="fg" src="shots/g-freigabe.png" style="opacity:0;transform:translateY(-150px)"></div></div></section>
 
 <section class="s" data-t="42,48"><div class="in"><p class="st" data-at="0.12">Station 7 von 8</p><h1 data-at="0.22">Antworten sortieren, Zahlung erkennen</h1>
   <div class="vis" style="top:760px"><div class="row hit" data-at="0.56"><b>„Ja, wir haben Interesse“</b><span>Ja</span></div><div class="row" data-at="0.87"><b>Antwort mit Zahlungslink</b><span>Entwurf</span></div><div class="row" data-at="1.18"><b>„Bitte keine Post mehr“</b><span>Sperrliste</span></div><div class="row hit" data-at="1.55"><b>Stripe meldet Zahlung</b><span>bezahlt</span></div></div></div></section>
@@ -109,20 +114,14 @@ h1{font-size:96px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-
 
 
 <section class="s" data-t="54,60"><div class="in"><p class="st" data-at=".12">So bedienst du es</p><h1 data-at=".22">Stadt eingeben, Branche wählen</h1>
-  <div class="vis" style="top:640px"><div class="win" data-at=".5"><div class="wbar"><u></u><u></u><u></u>Vitrine Zentrale</div><div class="wbody"><p class="lab">Stadt</p><div class="field"><span data-type="Siegen" data-from="1.0"></span></div><p class="lab" data-at="1.9">Was suchst du?</p><div class="chips" data-at="2.0"><span class="chip" data-sel="3.2">Cafés</span><span class="chip">Restaurants</span><span class="chip">Handwerker</span><span class="chip">Friseure</span><span class="chip">Praxen</span></div><div data-at="2.4"><div class="go" data-press="4.6">Suchen</div></div></div></div></div></div></section>
+  <div class="dash" style="top:640px;height:900px" data-at=".5"><img src="shots/a-suche.png"><div class="rg" data-ring="4.5" style="left:70px;top:699px;width:134px;height:66px"></div></div>
+  <p class="sub" data-at="1.4" style="position:absolute;left:84px;right:84px;top:1590px;margin:0">Echtes Bild aus der Vitrine Zentrale, mit Testdaten.</p></div></section>
 
-<section class="s" data-t="60,66"><div class="in"><p class="st" data-at=".12">So bedienst du es</p><h1 data-at=".22">Es sammelt alles über jeden Laden</h1>
-  <div class="vis" style="top:640px"><div class="win" data-at=".5"><div class="wbar"><u></u><u></u><u></u>Vitrine Zentrale</div><div class="wbody"><p class="lab">Siegen · Cafés · Beispiel-Treffer</p>
-   <div class="shop" data-at=".8" data-sel2="3.7"><b>Café Muster<span>84 Punkte</span></b><small>18 Fotos · 92 Bewertungen · Instagram · Website von 2014</small></div>
-   <div class="shop" data-at="1.1"><b>Kaffeehaus Beispiel<span>71 Punkte</span></b><small>9 Fotos · 40 Bewertungen · nur Facebook, keine Website</small></div>
-   <div class="shop" data-at="1.4"><b style="color:#8a9088">Rösterei Probe<span>22 Punkte</span></b><small>Website ist gut, wird übersprungen</small></div>
-   <p class="lab" data-at="3.9" style="margin:22px 0 0;color:#1d4d38;font-weight:700">Ausgewählt: Café Muster</p></div></div></div></div></section>
+<section class="s" data-t="60,66"><div class="in"><p class="st" data-at=".12">So bedienst du es</p><h1 data-at=".22">Du siehst live, was gerade läuft</h1>
+  <div class="dash" style="top:640px;height:1160px" data-at=".5"><img id="pb" src="shots/d-bau-laeuft.png"></div></div></section>
 
-<section class="s" data-t="66,72"><div class="in"><p class="st" data-at=".12">So bedienst du es</p><h1 data-at=".22">Prüfen, Wünsche eintragen, fertig</h1>
-  <div class="vis" style="top:640px"><div class="win" data-at=".5"><div class="wbar"><u></u><u></u><u></u>Vitrine Zentrale</div><div class="wbody" style="display:grid;grid-template-columns:340px 1fr;gap:30px">
-   <div class="pv" style="height:640px"><img src="local/ks-nachher.png"></div>
-   <div><p class="lab">Kundenwünsche</p><div class="field" style="font-size:36px;font-weight:600;min-height:250px;line-height:1.3"><span data-type="Titelbild heller, Samstag ergänzen" data-from="1.2"></span></div>
-   <div data-at="1.0"><div class="go y" style="font-size:38px;margin-top:0" data-press="3.9">Fertig, Angebot abgeben</div></div><p class="toast" data-at="4.3">Brief liegt in der Freigabe</p></div></div></div></div></div></section>
+<section class="s" data-t="66,72"><div class="in"><p class="st" data-at=".12">So bedienst du es</p><h1 data-at=".22">Übersicht: Wo steht jeder Laden?</h1>
+  <div class="dash" style="top:640px;height:1160px" data-at=".5"><img id="pc" src="shots/h-uebersicht.png"></div></div></section>
 
 <section class="s" data-t="72,78"><div class="in"><p class="st" data-at=".12">Stand heute</p><h1 data-at=".22">Das steht schon</h1>
   <div class="vis" style="top:560px"><div class="ck" data-at="0.5"><span class="cb"><i data-tick="1.3">✓</i></span>Läden finden und Websites prüfen</div><div class="ck" data-at="0.7"><span class="cb"><i data-tick="1.7">✓</i></span>Website bauen mit Qualitäts-Check</div><div class="ck" data-at="0.9"><span class="cb"><i data-tick="2.1">✓</i></span>Brief für Deutschland, E-Mail für Brasilien</div><div class="ck" data-at="1.1"><span class="cb"><i data-tick="2.5">✓</i></span>Dashboard: suchen, prüfen, freigeben</div><div class="ck" data-at="1.3"><span class="cb"><i data-tick="2.9">✓</i></span>Zahlung, Kosten und Preistest</div></div></div></section>
@@ -134,18 +133,19 @@ h1{font-size:96px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-
   <h1 data-at="0.19">Vitrine</h1>
   <div class="facts"><div data-at="0.62"><span>Länder</span><b>Deutschland, Brasilien</b></div><div data-at="0.81"><span>Software</span><b>Vitrine Zentrale</b></div><div data-at="0.99"><span>Dein Anteil</span><b>prüfen, freigeben</b></div></div>
 </div><p class="fine" data-at="1.36">Gebaut und mit Beispieldaten getestet. Noch kein echter Laden angeschrieben, noch kein Umsatz.</p></div></section>
-<div id="sweep"></div><div id="prog"><i id="pi"></i></div><div id="vig"></div><div id="black"></div>
+<div id="sweep"></div><div id="prog"><i id="pi"></i></div><div id="vig"></div><div id="flash"></div><div id="black"></div>
 
 <script>
 const TOTAL=92.5,anims=[],counts=[],types=[];
 function A(el,kf,start,dur,easing){const a=el.animate(kf,{delay:start*1000,duration:dur*1000,fill:'both',easing:easing||'cubic-bezier(.16,1,.3,1)'});a.pause();anims.push(a)}
 const cuts=[];
 document.querySelectorAll('.s').forEach((s)=>{const [a,b]=s.dataset.t.split(',').map(Number),d=b-a;cuts.push(a);
-  A(s,[{opacity:0,offset:0},{opacity:1,offset:.45/d},{opacity:1,offset:1-.3/d},{opacity:0,offset:1}],a,d,'linear');
-  A(s.querySelector('.in'),[{transform:'scale(1)'},{transform:'scale(1.06)'}],a,d,'linear');
+  A(s,[{opacity:0,offset:0},{opacity:1,offset:.07/d},{opacity:1,offset:1-.07/d},{opacity:0,offset:1}],a,d,'linear');
+  A(s.querySelector('.in'),[{transform:'scale(1.1)',offset:0},{transform:'scale(1)',offset:.55/d,easing:'linear'},{transform:'scale(1.045)',offset:1}],a,d,'cubic-bezier(.16,1,.3,1)');
   s.querySelectorAll('[data-at]').forEach((e)=>A(e,[{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],a+ +e.dataset.at,.7));
   s.querySelectorAll('[data-bar]').forEach((e)=>A(e,[{transform:'scaleX(0)'},{transform:`scaleX(${e.dataset.bar})`}],a+ +e.dataset.from,1.1));
   s.querySelectorAll('[data-press]').forEach((e)=>A(e,[{transform:'scale(1)',offset:0},{transform:'scale(.94)',offset:.35},{transform:'scale(1)',offset:1}],a+ +e.dataset.press,.45,'ease-out'));
+  s.querySelectorAll('[data-ring]').forEach((e)=>A(e,[{opacity:0,transform:'scale(1)',offset:0},{opacity:1,transform:'scale(1)',offset:.02},{opacity:0,transform:'scale(1.25,1.9)',offset:1}],a+ +e.dataset.ring,.9));
   s.querySelectorAll('[data-tick]').forEach((e)=>A(e,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],a+ +e.dataset.tick,.35));
   s.querySelectorAll('[data-sel]').forEach((e)=>A(e,[{backgroundColor:'rgba(240,194,43,0)',borderColor:'#b9b4a4'},{backgroundColor:'#f0c22b',borderColor:'#f0c22b'}],a+ +e.dataset.sel,.3));
   s.querySelectorAll('[data-sel2]').forEach((e)=>A(e,[{backgroundColor:'rgba(240,194,43,0)',borderColor:'#d9d4c5'},{backgroundColor:'rgba(240,194,43,.28)',borderColor:'#1d4d38'}],a+ +e.dataset.sel2,.3));
@@ -153,11 +153,14 @@ document.querySelectorAll('.s').forEach((s)=>{const [a,b]=s.dataset.t.split(',')
   s.querySelectorAll('[data-count]').forEach((e)=>counts.push({e,to:+e.dataset.count,at:a+ +e.dataset.from,d:1.1}));
 });
 A(document.getElementById('pan'),[{transform:'translateY(0)'},{transform:'translateY(-270px)'}],27.4,2.4,'cubic-bezier(.45,0,.55,1)');
-A(document.getElementById('btn'),[{transform:'scale(1)',offset:0},{transform:'scale(.96)',offset:.35},{transform:'scale(1)',offset:1}],38.2,.45,'ease-out');
-A(document.getElementById('ring'),[{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.18,1.7)'}],38.35,.9);
+const RING=[{opacity:0,transform:'scale(1)',offset:0},{opacity:1,transform:'scale(1)',offset:.02},{opacity:0,transform:'scale(1.25,1.9)',offset:1}];
+const pan=(id,from,to,at,d)=>A(document.getElementById(id),[{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],at,d,'cubic-bezier(.65,0,.35,1)');
+pan('rv',-250,-1492,37.0,1.0);A(document.getElementById('ring'),RING,38.25,.9);
+A(document.getElementById('fg'),[{opacity:0},{opacity:1}],39.4,.5,'linear');
+pan('pb',-100,-1200,62.6,1.4);pan('pc',-160,-760,68.4,1.6);
 A(document.getElementById('bgl'),[{transform:'translateY(-60px) scale(1)'},{transform:'translateY(60px) scale(1.08)'}],0,59.5,'linear');
 A(document.getElementById('black'),[{opacity:1,offset:0},{opacity:0,offset:.6/TOTAL},{opacity:0,offset:1-.9/TOTAL},{opacity:1,offset:1}],0,TOTAL,'linear');
-A(document.getElementById('pi'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],6,48,'linear');A(document.getElementById('prog'),[{opacity:0,offset:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{opacity:0,offset:1}],5.7,49.5,'linear');for(let k=0;k<8;k++)A(document.getElementById('sweep'),[{transform:'translateX(0) rotate(18deg)'},{transform:'translateX(2600px) rotate(18deg)'}],1+k*12,7,'ease-in-out');A(document.getElementById('old'),[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],26.6,.9,'cubic-bezier(.65,0,.35,1)');A(document.getElementById('bOld'),[{opacity:1},{opacity:0}],26.5,.4,'linear');A(document.getElementById('bNew'),[{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],27.0,.7);window.CUTS=cuts;
+A(document.getElementById('pi'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],6,48,'linear');A(document.getElementById('prog'),[{opacity:0,offset:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{opacity:0,offset:1}],5.7,49.5,'linear');for(let k=0;k<8;k++)A(document.getElementById('sweep'),[{transform:'translateX(0) rotate(18deg)'},{transform:'translateX(2600px) rotate(18deg)'}],1+k*12,7,'ease-in-out');A(document.getElementById('old'),[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],26.6,.9,'cubic-bezier(.65,0,.35,1)');A(document.getElementById('bOld'),[{opacity:1},{opacity:0}],26.5,.4,'linear');A(document.getElementById('bNew'),[{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],27.0,.7);window.CUTS=cuts;{const kf=[{opacity:0,offset:0}];cuts.filter((c)=>c>0).forEach((c)=>{kf.push({opacity:0,offset:(c-.001)/TOTAL},{opacity:.26,offset:c/TOTAL},{opacity:0,offset:(c+.4)/TOTAL})});kf.push({opacity:0,offset:1});A(document.getElementById('flash'),kf,0,TOTAL,'linear')}
 window.setT=(t)=>{anims.forEach((a)=>a.currentTime=t*1000);types.forEach((c)=>{const p=Math.min(1,Math.max(0,(t-c.at)/c.d));c.e.textContent=c.text.slice(0,Math.round(p*c.text.length))});counts.forEach((c)=>{const p=Math.min(1,Math.max(0,(t-c.at)/c.d));c.e.textContent=Math.round(c.to*(1-Math.pow(1-p,3)))})};
 setT(0);
 </script></body></html>

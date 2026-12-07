@@ -45,7 +45,7 @@ Täglich automatisch am eigenen PC: Mac/Linux `crontab -e` → `30 9 * * 1-5 cd 
 | `npm run finalize -- --slug x` | Fertige Seite live + DNS-Anleitung + Übergabe |
 | `npm run purge` | Vorschauen > 30 Tage löschen, Google-Cache leeren |
 | `npm run daily` | Alles oben in Reihenfolge, mit Tageslimits |
-| `npm run dashboard` | „Vitrine Zentrale“ im Browser: „Neu suchen“ (Stadt + Branche → Läden → Website bauen → prüfen, Wünsche eintragen → Angebot als Entwurf), Übersicht, Freigabe |
+| `npm run dashboard` | „Vitrine Zentrale“ im Browser: „Neu suchen“ (Stadt + Branche → Läden → Website bauen → prüfen, Wünsche eintragen → Angebot als Entwurf), „Läuft gerade“ mit Fortschritt, Statusleiste pro Laden, Übersicht mit „Tageslauf jetzt starten“, Freigabe, Geld, Einrichtung (Checkliste, was noch fehlt) |
 | `npm run server` | Dashboard + Zeitplan 24/7 (für den Server) |
 | `npm run images -- --slug x` | Fotos + Markenfarbe von der bisherigen Website holen |
 | `npm run stock -- --slug x --query "..."` | Kostenlose Stockfotos (Pexels/Pixabay), wenn Higgsfield leer ist |
@@ -62,7 +62,7 @@ Mit Claude Code geht alles auch per Satz: „finde 20 Cafés in Boa Viagem“, �
 ## Cashflow (Budget, Preistest, Bericht)
 - **Budget:** `BUDGET_TOTAL_EUR` (Standard 300 €), geteilt nach `BUDGET_SHARE_DE`. Jeder Brief kostet `LETTER_COST_EUR`; ist das Budget eines Marktes aufgebraucht, entstehen keine neuen Briefe. Einnahmen füllen das Budget nicht automatisch auf: Das entscheidest du.
 - **Preistest:** Variante A = Grundpreis, Variante B = Grundpreis × `PRICE_B_FACTOR`. B läuft erst, wenn die Stripe-Links mit `_B` in der `.env` stehen. Nach `PRICE_TEST_MIN_SAMPLES` Leads je Variante bekommt die Variante mit mehr Umsatz pro Lead 85 % der neuen Leads.
-- **Bericht:** `npm run cashflow -- report`, im Dashboard unter „Cashflow“ und am Ende jedes `npm run daily`.
+- **Bericht:** `npm run cashflow -- report`, im Dashboard unter „Geld“ und am Ende jedes `npm run daily`.
 - **Deutschland:** nur Briefe (mit Bild der Vorschau und QR-Code), Anzeigen oder persönlich. Keine Kalt-E-Mail, auch nicht an Adressen aus dem Impressum (§ 7 UWG).
 
 ## Zwei Personen

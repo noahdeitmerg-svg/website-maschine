@@ -47,17 +47,20 @@ export function draftBrief(lead: Lead): Brief {
     // menu lines like "Moqueca de camarão – R$ 89" (fact: dish + price), shown with a "to be confirmed" note
     const items = [...allText.matchAll(/^\s*([A-ZÀ-Úa-zà-ú][^\n–\-:]{2,60})\s*[–\-:]\s*(R\$\s?\d+[.,]?\d*)\s*$/gm)]
       .map((m) => ({ name: m[1].trim(), price: m[2].replace(/\s+/, ' ') }));
+    // German sites list prices without a dash: "Cappuccino 3,40 €"
+    if (lang === 'de') items.push(...[...allText.matchAll(/^\s*([A-ZÄÖÜa-zäöü][^\n€]{2,60}?)\s+(\d{1,3},\d{2}\s?€)\s*$/gm)].map((m) => ({ name: m[1].trim(), price: m[2].replace(/\s+/, ' ') })));
     if (items.length >= 3) {
-      b.menu = [{ section: lang === 'pt-BR' ? 'Destaques' : 'Highlights', items: items.slice(0, 12) }];
+      b.menu = [{ section: lang === 'pt-BR' ? 'Destaques' : lang === 'de' ? 'Aus der Karte' : 'Highlights', items: items.slice(0, 12) }];
       sources.menu = raw.pages.find((p) => p.text.includes(items[0].name))?.url ?? raw.pages[0].url;
     }
   }
   if (!b.menu && ['restaurant', 'cafe', 'bakery', 'bar'].includes(category)) {
     b.menuNote = lang === 'pt-BR'
       ? 'Prévia: aqui entra o cardápio completo, com fotos e preços, depois que vocês aprovarem.'
+      : lang === 'de' ? 'Vorschau: Hier steht Ihre vollständige Karte mit Fotos und Preisen, sobald Sie zustimmen.'
       : 'Preview: your full menu with photos and prices goes here once you approve.';
   } else if (b.menu) {
-    b.menuNote = lang === 'pt-BR' ? 'Itens e valores retirados do site atual – a confirmar.' : 'Items and prices taken from your current site – to be confirmed.';
+    b.menuNote = lang === 'pt-BR' ? 'Itens e valores retirados do site atual – a confirmar.' : lang === 'de' ? 'Angebot und Preise von Ihrer bisherigen Website übernommen – bitte bestätigen.' : 'Items and prices taken from your current site – to be confirmed.';
   }
   if (lead.website_kind === 'social' && lead.website) {
     const host = new URL(lead.website).hostname;

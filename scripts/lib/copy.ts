@@ -99,9 +99,41 @@ const EN_RESTAURANT: Copy = {
   ],
 };
 
+// German default copy. Only describes how to reach and use the shop – no claims about quality or origin (rule 5).
+const h = (title: string, text: string) => ({ title, text });
+const DE: Record<Category, Copy> = {
+  restaurant: { tagline: 'Essen gehen, ohne lange zu suchen', intro: 'Speisekarte, Öffnungszeiten und Reservierung auf einen Blick. Ein Anruf genügt, und der Tisch ist gebucht.',
+    highlights: [h('Karte vorab ansehen', 'Gerichte und Preise stehen hier, bevor Sie losgehen.'), h('Tisch reservieren', 'Kurz anrufen oder das Formular nutzen.'), h('Für jede Runde', 'Mittagstisch, Abendessen zu zweit oder die große Familienfeier.')] },
+  cafe: { tagline: 'Kaffee, Kuchen und ein Platz zum Bleiben', intro: 'Hier stehen Karte, Öffnungszeiten und der Weg zu uns. Schauen Sie kurz rein, bevor Sie vorbeikommen.',
+    highlights: [h('Karte mit Preisen', 'Kaffee, Kuchen und Frühstück auf einen Blick.'), h('Öffnungszeiten', 'Immer aktuell, auch an Feiertagen.'), h('Hinkommen', 'Adresse und Route mit einem Tipp aufs Handy.')] },
+  bakery: { tagline: 'Brot und Brötchen, jeden Morgen frisch aus dem Ofen', intro: 'Was es heute gibt, wann wir öffnen und wie Sie vorbestellen: alles auf einer Seite.',
+    highlights: [h('Sortiment', 'Brot, Brötchen, Kuchen und Snacks.'), h('Vorbestellen', 'Für Feiern oder das Wochenende telefonisch bestellen.'), h('Öffnungszeiten', 'Auch für sonntags und Feiertage.')] },
+  bar: { tagline: 'Ein Abend mit guten Getränken und guten Leuten', intro: 'Karte, Öffnungszeiten und Termine der Woche. Für größere Runden einfach kurz Bescheid geben.',
+    highlights: [h('Getränkekarte', 'Klassiker und Eigenes, mit Preisen.'), h('Termine', 'Was diese Woche los ist.'), h('Reservieren', 'Für Gruppen einen Tisch freihalten lassen.')] },
+  salon: { tagline: 'Ihr Termin, ohne Wartezeit', intro: 'Leistungen und Preise ansehen, anrufen, Termin haben. So einfach soll es sein.',
+    highlights: [h('Leistungen mit Preisen', 'Sie wissen vorher, was es kostet.'), h('Termin vereinbaren', 'Ein kurzer Anruf genügt.'), h('Zeit für Sie', 'Beratung vor dem ersten Schnitt.')] },
+  workshop: { tagline: 'Ihr Auto in guten Händen', intro: 'Problem schildern, Kostenvoranschlag bekommen, Termin ausmachen. Sie entscheiden, bevor etwas gemacht wird.',
+    highlights: [h('Kostenvoranschlag', 'Erst der Preis, dann die Arbeit.'), h('Direkter Draht', 'Sie sprechen mit der Werkstatt, nicht mit einer Hotline.'), h('Fester Termin', 'Sie wissen, wann Ihr Auto fertig ist.')] },
+  clinic: { tagline: 'Gut erreichbar, gut aufgehoben', intro: 'Sprechzeiten, Leistungen und der Weg zur Praxis. Termine vereinbaren Sie telefonisch.',
+    highlights: [h('Sprechzeiten', 'Aktuell und übersichtlich.'), h('Termin vereinbaren', 'Telefonisch während der Sprechzeiten.'), h('Anfahrt', 'Adresse, Route und Parkmöglichkeiten.')] },
+  shop: { tagline: 'Vor Ort einkaufen, persönlich beraten', intro: 'Was wir führen, wann wir öffnen und wie Sie uns erreichen. Fragen beantworten wir gern am Telefon.',
+    highlights: [h('Sortiment', 'Ein Überblick über das, was im Laden steht.'), h('Beratung', 'Rufen Sie an oder kommen Sie vorbei.'), h('Abholen', 'Zurücklegen lassen und abholen, wann es passt.')] },
+  trades: { tagline: 'Saubere Arbeit zum vereinbarten Termin', intro: 'Sie schildern Ihr Anliegen, wir melden uns mit einem Angebot. Der Preis steht fest, bevor wir anfangen.',
+    highlights: [h('Angebot vorab', 'Sie wissen, was es kostet, bevor es losgeht.'), h('Pünktlich', 'Wir kommen zum vereinbarten Termin.'), h('In Ihrer Nähe', 'Unterwegs im Ort und in der Umgebung.')] },
+};
+const s3 = (a: [string, string], b: [string, string], c: [string, string]): Step[] => [a, b, c].map(([title, text]) => ({ title, text }));
+const STEPS_DE: Partial<Record<Category, Step[]>> = {
+  salon: s3(['Anrufen', 'Sagen Sie, was Sie wünschen.'], ['Termin wählen', 'Wir finden den passenden Tag.'], ['Vorbeikommen', 'Zum Termin da sein, den Rest machen wir.']),
+  clinic: s3(['Melden', 'Telefonisch während der Sprechzeiten.'], ['Termin vereinbaren', 'Tag und Uhrzeit festlegen.'], ['Kommen', 'Wir nehmen uns Zeit.']),
+  workshop: s3(['Problem schildern', 'Am Telefon oder vor Ort.'], ['Kostenvoranschlag', 'Sie stimmen zu, bevor gearbeitet wird.'], ['Auto abholen', 'Zum vereinbarten Termin.']),
+  trades: s3(['Anliegen schildern', 'Am Telefon oder per Formular.'], ['Angebot erhalten', 'Der Preis steht vorher fest.'], ['Arbeit erledigt', 'Am vereinbarten Tag.']),
+  shop: s3(['Aussuchen', 'Im Laden oder am Telefon nachfragen.'], ['Zurücklegen', 'Wir legen es für Sie beiseite.'], ['Abholen', 'Wann es Ihnen passt.']),
+};
+
 export function defaultCopy(category: Category, lang: Lang): Copy {
   if (lang === 'pt-BR') return PT[category] ?? PT.restaurant;
-  return EN_RESTAURANT; // EN/DE copy per category: extend when those markets start
+  if (lang === 'de') return DE[category] ?? DE.restaurant;
+  return EN_RESTAURANT; // EN copy per category: extend when that market starts
 }
 
 /** "How it works" – describes the contact process only, no facts about the business. */
@@ -134,5 +166,5 @@ const STEPS_PT: Partial<Record<Category, Step[]>> = {
 };
 
 export function defaultSteps(category: Category, lang: Lang): Step[] | undefined {
-  return lang === 'pt-BR' ? STEPS_PT[category] : undefined;
+  return lang === 'pt-BR' ? STEPS_PT[category] : lang === 'de' ? STEPS_DE[category] : undefined;
 }
