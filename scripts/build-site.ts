@@ -1,7 +1,7 @@
 // Step 4 – render sites/<slug>/brief.json with the Astro template into sites/<slug>/dist.
 // Usage: node scripts/build-site.ts --slug x   |   --brief path/to/brief.json --out dir
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { ROOT } from './lib/config.ts';
 import { needsImageConsent, validateBrief, type Brief } from './lib/brief.ts';
@@ -63,10 +63,14 @@ export function buildSite(briefPath: string, outDir?: string, opts: { local?: bo
 }
 
 function findFont(file: string): string | undefined {
-  for (const pkg of ['@fontsource-variable/fraunces', '@fontsource-variable/inter', '@fontsource/dm-serif-display',
-    '@fontsource-variable/dm-sans', '@fontsource-variable/space-grotesk', '@fontsource-variable/playfair-display']) {
-    const p = join(ROOT, 'node_modules', pkg, 'files', file);
-    if (existsSync(p)) return p;
+  // any installed fontsource package (static or variable)
+  for (const scope of ['@fontsource-variable', '@fontsource']) {
+    const dir = join(ROOT, 'node_modules', scope);
+    if (!existsSync(dir)) continue;
+    for (const pkg of readdirSync(dir)) {
+      const p = join(dir, pkg, 'files', file);
+      if (existsSync(p)) return p;
+    }
   }
 }
 

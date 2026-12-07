@@ -102,3 +102,23 @@ CREATE TABLE IF NOT EXISTS usage (
   count       INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, kind)
 );
+
+-- Cashflow: every cost and every revenue, per market (see scripts/cashflow.ts)
+CREATE TABLE IF NOT EXISTS ledger (
+  id          INTEGER PRIMARY KEY,
+  day         TEXT NOT NULL DEFAULT (date('now')),
+  kind        TEXT NOT NULL CHECK (kind IN ('cost','revenue')),
+  market      TEXT NOT NULL,                   -- BR | DE | US | ALL
+  channel     TEXT,                            -- brief | email | ads | tools | stripe ...
+  amount_cents INTEGER NOT NULL,
+  currency    TEXT NOT NULL DEFAULT 'EUR',
+  ref         TEXT UNIQUE,                     -- idempotency key (e.g. stripe session id)
+  note        TEXT
+);
+
+-- Price test: which price variant (A/B) a lead was shown, so conversion per variant can be measured
+CREATE TABLE IF NOT EXISTS lead_variant (
+  lead_id     INTEGER PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,
+  variant     TEXT NOT NULL CHECK (variant IN ('A','B')),
+  assigned_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

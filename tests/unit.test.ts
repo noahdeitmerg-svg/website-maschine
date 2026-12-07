@@ -98,3 +98,39 @@ test('stock search parses Pexels/Pixabay and stock photos need no consent', asyn
     images: { hero: '/img/stock-01.webp', source: 'stock', credits: [{ file: '/img/stock-01.webp', author: 'Ana', url: 'https://www.pexels.com/photo/1', provider: 'Pexels' }] } } as Partial<Brief>;
   assert.deepEqual(validateBrief(b), []);
 });
+
+test('cashflow: budget per market, price test, revenue booking', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync } = await import('node:fs');
+  const { recordCost, recordRevenue, budgetLeft, requireBudget, BudgetError, pickVariant, report } = await import('../scripts/cashflow.ts');
+  const { fmt, price } = await import('../scripts/lib/pricing.ts');
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync('scripts/schema.sql', 'utf8'));
+  assert.equal(budgetLeft(db, 'DE'), 15000); // 300 € split 50/50
+  recordCost(db, 'DE', 'brief', 1.2, '', 'letter-1');
+  recordCost(db, 'DE', 'brief', 1.2, '', 'letter-1'); // same ref: booked once
+  assert.equal(budgetLeft(db, 'DE'), 14880);
+  assert.equal(budgetLeft(db, 'BR'), 15000);
+  recordCost(db, 'DE', 'ads', 148);
+  assert.throws(() => requireBudget(db, 'DE', 1.2), BudgetError); // hard stop, revenue never refills it automatically
+  recordRevenue(db, 'DE', 49000, 'eur', 'cs_1');
+  assert.throws(() => requireBudget(db, 'DE', 1.2), BudgetError);
+  assert.match(report(db), /Break-even erreicht/);
+  // price test: without Stripe links for B everyone gets A, and the choice is sticky
+  db.prepare("INSERT INTO leads (id, place_id, slug, owner, market) VALUES (1, 'p1', 's1', 'noah', 'DE')").run();
+  assert.equal(pickVariant(db, 1, 'DE'), 'A');
+  assert.equal(pickVariant(db, 1, 'DE'), 'A');
+  assert.equal(fmt('DE', 'basis'), '490 €');
+  assert.ok(price('DE', 'basis', 'B').amount > price('DE', 'basis', 'A').amount);
+});
+
+test('factcheck: facts must be on the shop\'s own website', async () => {
+  const { factcheck } = await import('../scripts/factcheck.ts');
+  const raw = 'Mittwochs & Freitags 15 – 18 Uhr\nTränkestr. 15 Haigerseelbach\nmobil +49 151 42016936\nmail hallo@x.coffee\nRARE Burundi Izuba\n12,80 €';
+  const b = { slug: 'x', mode: 'preview', lang: 'de', category: 'cafe', name: 'X', tagline: 't', intro: 'i', highlights: [], sources: {},
+    phone: '+49 151 42016936', email: 'hallo@x.coffee', address: 'Tränkestr. 15, Haiger', hours: [{ days: 'Mi', time: '15–18 Uhr' }],
+    menu: [{ section: 'Bohnen', items: [{ name: 'RARE Burundi Izuba', price: '12,80 €' }] }] } as Brief;
+  assert.deepEqual(factcheck(b, raw), []);
+  assert.equal(factcheck({ ...b, phone: '+49 151 99999999' }, raw).length, 1);
+  assert.equal(factcheck({ ...b, menu: [{ section: 'Bohnen', items: [{ name: 'RARE Burundi Izuba', price: '9,90 €' }] }] }, raw).length, 1);
+});

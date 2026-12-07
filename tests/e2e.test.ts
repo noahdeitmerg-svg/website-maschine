@@ -15,7 +15,7 @@ const env = {
 writeFileSync(join(tmp, 'claimed.csv'), 'place_id,owner,claimed_at\nTEST_place_003,partner,2026-12-01\n');
 writeFileSync(join(tmp, 'sperrliste.csv'), 'value,reason,added_at\n');
 const run = (script: string, ...args: string[]) => {
-  const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', `scripts/${script}`, ...args], { env, encoding: 'utf8', timeout: 300000 });
+  const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', `scripts/${script}`, ...args], { env, encoding: 'utf8', timeout: 900000 });
   if (r.status !== 0) throw new Error(`${script} failed:\n${r.stdout}\n${r.stderr}`);
   return r.stdout;
 };

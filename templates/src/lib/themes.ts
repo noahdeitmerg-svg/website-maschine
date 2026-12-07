@@ -6,7 +6,8 @@ export type Theme = {
   bg: string; surface: string; ink: string; muted: string; line: string;
   accent: string; accentInk: string; deep: string; deepInk: string;
   radius: string; displayStyle: 'italic' | 'normal'; motif: 'waves' | 'steam' | 'grain' | 'grid' | 'arches';
-  layout: 'editorial' | 'arch' | 'split' | 'bold';   // homepage structure per business type
+  displayWeight?: number;
+  layout: 'editorial' | 'arch' | 'split' | 'bold' | 'shelf';   // homepage structure per business type
 };
 
 const fraunces = "'Fraunces Variable', Georgia, serif";
@@ -63,7 +64,8 @@ const T: Record<string, Theme> = {
 T.bakery = { ...T.cafe, accent: '#b8732e', motif: 'grain', layout: 'arch' };
 T.trades = { ...T.workshop, accent: '#1f6feb', layout: 'bold' };
 
-type Design = { layout?: Theme['layout']; mode?: 'light' | 'dark'; accent?: string };
+import { FONT_FILES } from './fonts';
+type Design = { layout?: Theme['layout']; mode?: 'light' | 'dark'; accent?: string; palette?: Partial<Pick<Theme, 'bg' | 'surface' | 'ink' | 'muted' | 'line' | 'deep' | 'deepInk' | 'accentInk'>>; fonts?: { display?: string; body?: string }; radius?: string; displayWeight?: number };
 
 /** Category theme, optionally adjusted by brief.design (layout, light/dark, accent color). */
 export function themeFor(c: Category, d: Design = {}): Theme {
@@ -81,5 +83,12 @@ export function themeFor(c: Category, d: Design = {}): Theme {
     t.accentInk = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#141312' : '#ffffff';
   }
   if (d.layout) t.layout = d.layout;
+  if (d.palette) t = { ...t, ...d.palette };
+  if (d.radius) t.radius = d.radius;
+  if (d.displayWeight) t.displayWeight = d.displayWeight;
+  // fonts chosen for this shop (DESIGN.md): display first so it is the preloaded one
+  const stack = (k: string) => `'${FONT_FILES[k].family}', ${FONT_FILES[k].fallback ?? 'system-ui, sans-serif'}`;
+  if (d.fonts?.display && FONT_FILES[d.fonts.display]) { t.display = stack(d.fonts.display); t.displayStyle = 'normal'; t.fontImports = [d.fonts.display, ...t.fontImports.slice(1)]; }
+  if (d.fonts?.body && FONT_FILES[d.fonts.body]) { t.body = stack(d.fonts.body); t.fontImports = [t.fontImports[0], d.fonts.body]; }
   return t;
 }

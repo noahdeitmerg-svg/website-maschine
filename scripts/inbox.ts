@@ -10,6 +10,7 @@ import { block } from './lib/shared.ts';
 import { classify, type Klass } from './lib/classify.ts';
 import { readInbox, type Incoming } from './lib/mailer.ts';
 import { yesReply } from './lib/mailtext.ts';
+import { pickVariant } from './cashflow.ts';
 import { arg } from './lib/util.ts';
 
 const db = openDb();
@@ -31,7 +32,7 @@ export function handleIncoming(msg: Incoming): { lead?: string; klass?: Klass } 
   else {
     if (!['bezahlt', 'live', 'uebergeben'].includes(lead.status)) setStatus(db, lead.id, 'geantwortet');
     if (klass === 'ja') {
-      const r = yesReply({ name: (lead.name ?? lead.slug).replace(/\s*\(Teste\)\s*$/, ''), lang: lead.market === 'US' ? 'en' : 'pt-BR', slug: lead.slug });
+      const r = yesReply({ name: (lead.name ?? lead.slug).replace(/\s*\(Teste\)\s*$/, ''), lang: lead.market === 'US' ? 'en' : lead.market === 'DE' ? 'de' : 'pt-BR', slug: lead.slug, market: lead.market, variant: pickVariant(db, lead.id, lead.market) });
       db.prepare("INSERT INTO mails (lead_id, kind, direction, to_address, subject, body, html, state) VALUES (?, 'antwort', 'out', ?, ?, ?, ?, 'entwurf')")
         .run(lead.id, msg.from, r.subject, r.text, r.html);
     }

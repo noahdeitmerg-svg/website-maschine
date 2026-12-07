@@ -5,7 +5,7 @@ const faq = brief.faq ?? [];
 {faq.length > 0 && (
   <section class="border-t border-line bg-surface">
     <div class="wrap grid gap-10 py-20 md:grid-cols-[1fr_1.6fr] md:py-28">
-      <div class="reveal"><p class="eyebrow">FAQ</p><h2 class="mt-4 text-4xl md:text-5xl">{s.faqTitle}</h2></div>
+      <div class="reveal"><h2 class="text-4xl md:text-5xl">{s.faqTitle}</h2></div>
       <div class="divide-y divide-line border-y border-line">
         {faq.map((f) => (
           <details class="group py-5">

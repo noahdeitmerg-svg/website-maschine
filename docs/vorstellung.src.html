@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Website-Maschine: so läuft sie</title>
+<style>
+/*FONT*/
+:root{
+  --paper:#edf0e8; --card:#f7f8f3; --ink:#18221c; --soft:#4a574f; --line:rgba(24,34,28,.14);
+  --green:#1d4d38; --green-ink:#eef3ea; --mark:#f0c22b; --mark-ink:#201a00;
+  --f:'Hanken Grotesk Variable',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--f)}
+::selection{background:var(--mark);color:var(--mark-ink)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.025em;text-wrap:balance;font-weight:800}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* opening */
+.open{background:var(--green);color:var(--green-ink);padding:56px 0 0}
+.open h1{font-size:clamp(2.3rem,6.2vw,4.6rem);max-width:15ch}
+.open .lead{margin-top:22px;max-width:56ch;font-size:1.15rem;color:rgba(238,243,234,.88)}
+.ticket{margin-top:40px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(238,243,234,.25)}
+.ticket div{padding:18px 16px 22px 0;border-right:1px dashed rgba(238,243,234,.25)}
+.ticket div:last-child{border-right:0}
+.ticket b{display:block;font-size:1.7rem;line-height:1.1}
+.ticket span{font-size:.95rem;color:rgba(238,243,234,.8)}
+@media(max-width:700px){.ticket{grid-template-columns:1fr 1fr}.ticket div:nth-child(2){border-right:0}.ticket div{border-bottom:1px dashed rgba(238,243,234,.25)}}
+
+/* film */
+.film{padding:72px 0 40px}
+.film h2,.sec h2{font-size:clamp(1.9rem,4vw,3rem)}
+.film .sub{margin-top:12px;color:var(--soft);max-width:60ch}
+.stage{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bar{display:flex;gap:4px;padding:12px 14px 0}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.bar i::after{content:"";position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:left}
+.bar i.done::after{transform:scaleX(1)}
+.bar i.on::after{animation:fill var(--dur,6s) linear forwards}
+.paused .bar i.on::after{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.scenes{position:relative;min-height:400px}
+.scene{display:none;grid-template-columns:1fr 1fr;gap:32px;padding:30px 28px 28px;align-items:center}
+.scene.on{display:grid;animation:in .5s cubic-bezier(.16,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.scene .step{font-weight:700;color:var(--green)}
+.scene h3{margin-top:8px;font-size:clamp(1.5rem,3vw,2.2rem)}
+.scene p{margin-top:14px;color:var(--soft)}
+.scene .who{margin-top:16px;display:inline-block;padding:5px 12px;border-radius:8px;font-weight:700;font-size:.95rem}
+.who.auto{background:var(--green);color:var(--green-ink)}
+.who.you{background:var(--mark);color:var(--mark-ink)}
+.art{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:300px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow:hidden}
+.art img{width:100%;height:300px;object-fit:cover;object-position:top;border-radius:6px;display:block}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:.98rem}
+.row b{font-weight:700}
+.row.hit{border-color:var(--green);box-shadow:inset 4px 0 0 var(--green)}
+.row.no{color:var(--soft);text-decoration:line-through}
+.mono{font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;background:var(--ink);color:#e9efe6;border-radius:8px;padding:14px}
+.letter{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;font-size:.95rem;line-height:1.5}
+.letter .qr{float:right;width:74px;height:74px;margin:0 0 8px 12px;background:
+  conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/18px 18px;border:6px solid #fff;outline:1px solid var(--line)}
+.ctrl{display:flex;align-items:center;gap:10px;padding:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ctrl button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:9px;cursor:pointer}
+.ctrl button:hover{background:var(--paper)}
+.ctrl button.main{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.ctrl span{margin-left:auto;color:var(--soft)}
+@media(max-width:760px){.scene{grid-template-columns:1fr;padding:22px 16px}.art{min-height:0}.art img{height:220px}.scenes{min-height:0}}
+@media(prefers-reduced-motion:reduce){.scene.on{animation:none}.bar i.on::after{animation:none;transform:scaleX(1)}}
+
+/* sections */
+.sec{padding:64px 0}
+.sec.tint{background:var(--card);border-block:1px solid var(--line)}
+.cols{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media(max-width:760px){.cols{grid-template-columns:1fr;gap:28px}}
+table{width:100%;border-collapse:collapse;margin-top:26px}
+th,td{text-align:left;padding:12px 10px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+td.r,th.r{text-align:right;padding-right:0}
+ul.plain{list-style:none;margin:18px 0 0;padding:0}
+ul.plain li{padding:11px 0;border-bottom:1px solid var(--line)}
+ul.plain li b{font-weight:700}
+.note{margin-top:22px;padding:16px 18px;background:var(--mark);color:var(--mark-ink);border-radius:10px;font-weight:600}
+code{font:15px ui-monospace,Consolas,monospace;background:rgba(24,34,28,.08);padding:2px 6px;border-radius:5px}
+footer{padding:36px 0 60px;color:var(--soft);font-size:.95rem}
+.shot{margin-top:28px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%}
+.shot figcaption{padding:10px 14px;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line)}
+figure{margin:0}
+.scene>*{min-width:0}.mono{overflow-wrap:anywhere}td.r,th.r{white-space:nowrap;padding-left:10px}
+@media(max-width:560px){.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack tr:first-child{display:none}.stack td{display:block;border:0;padding:2px 0;text-align:left;white-space:normal}.stack td:first-child{font-weight:700}table{font-size:.92rem}.mono{font-size:12.5px}}
+</style>
+</head>
+<body>
+
+<header class="open">
+  <div class="wrap">
+    <h1>Die Maschine findet Läden, baut ihnen eine Website und bietet sie an.</h1>
+    <p class="lead">Du gibst am Ende nur noch zwei Dinge frei: ob eine Vorschau gut genug ist und ob eine Nachricht rausgeht. Alles davor und danach läuft allein, in Deutschland auf Deutsch und in Brasilien auf Portugiesisch.</p>
+    <div class="ticket">
+      <div><b class="num">300 €</b><span>Startbudget, je zur Hälfte Deutschland und Brasilien</span></div>
+      <div><b class="num">1,20 €</b><span>kostet ein Brief in Deutschland (Druck und Porto, einstellbar)</span></div>
+      <div><b class="num">ab 490 €</b><span>Preis einer Website in Deutschland, ab R$ 497 in Brasilien</span></div>
+      <div><b class="num">2 Klicks</b><span>von dir pro Kunde: Vorschau ansehen, Senden</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="film">
+  <div class="wrap">
+    <h2>In einer Minute erklärt</h2>
+    <p class="sub">Acht Stationen, die jeder Laden durchläuft. Der Ablauf spielt von selbst, du kannst jederzeit anhalten oder blättern.</p>
+
+    <div class="stage" id="stage">
+      <div class="bar" id="bar"></div>
+      <div class="scenes">
+
+        <article class="scene">
+          <div><p class="step">Station 1 von 8</p><h3>Läden in einem Gebiet finden</h3>
+            <p>Die Maschine fragt Google Places nach Cafés, Restaurants, Salons oder Werkstätten in einem Umkreis. Sie merkt sich nur die Kennnummer und die Website des Ladens.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art">
+            <div class="row hit"><b>Café am Markt</b><span>eigene Website</span></div>
+            <div class="row hit"><b>Salon Linde</b><span>nur Instagram</span></div>
+            <div class="row hit"><b>Bäckerei Sol</b><span>keine Website</span></div>
+            <div class="row no"><b>Bistro Nord</b><span>gehört dem Partner</span></div>
+          </div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 2 von 8</p><h3>Prüfen, wer eine neue Website braucht</h3>
+            <p>Jede bestehende Seite wird gemessen: Tempo, Handy-Ansicht, Impressum, Speisekarte, Kontakt. Daraus entsteht eine Punktzahl von 0 bis 100. Unter 60 wird der Laden aussortiert.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art">
+            <div class="row hit"><b>Bäckerei Sol</b><span class="num">92 Punkte, weiter</span></div>
+            <div class="row hit"><b>Salon Linde</b><span class="num">74 Punkte, weiter</span></div>
+            <div class="row no"><b>Café am Markt</b><span class="num">15 Punkte, gute Seite</span></div>
+          </div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 3 von 8</p><h3>Inhalte sammeln und jede Angabe gegenprüfen</h3>
+            <p>Adresse, Telefon, Öffnungszeiten, Produkte und Preise kommen von der Website des Ladens. Ein Faktencheck vergleicht danach jedes Feld der neuen Seite mit der Quelle. Stimmt etwas nicht, wird nicht gebaut.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art"><div class="mono">npm run factcheck -- --slug kaffeeschreinerei
+
+✓ Alle Fakten (Telefon, Mail, Adresse,
+  Zeiten, Produkte, Preise) stehen auf
+  der Website des Ladens.</div></div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 4 von 8</p><h3>Die Vorschau bauen und messen</h3>
+            <p>Farben und Schrift kommen aus dem Material des Ladens, nicht aus einer Schablone. Danach misst die Maschine Tempo, Links und Handy-Ansicht. Erst ab 90 von 100 Punkten geht es weiter.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art"><img src="/*SHOT_DEMO*/" alt="Beispiel einer gebauten Vorschau-Website aus den Demo-Daten"></div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 5 von 8</p><h3>Das Anschreiben entwerfen</h3>
+            <p>Brasilien: eine kurze E-Mail auf Portugiesisch mit dem Link zur Vorschau und Abmelde-Hinweis. Deutschland: ein Brief als PDF mit Bild der Vorschau und QR-Code, weil Werbe-E-Mails ohne Einwilligung hier verboten sind.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art"><div class="letter"><div class="qr" aria-hidden="true"></div><b>Eine Website-Idee für Ihren Betrieb</b><br><br>Guten Tag, beim Blick auf Ihren Online-Auftritt sind mir zwei Dinge aufgefallen … Deshalb habe ich unverbindlich eine Vorschau gebaut. Scannen Sie einfach den QR-Code.</div></div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 6 von 8</p><h3>Du siehst die Vorschau an und klickst Senden</h3>
+            <p>Im Dashboard liegen alle Entwürfe mit Bild der Vorschau. Du gibst frei oder verwirfst. Ohne deinen Klick verlässt nichts das Haus. Briefe druckst du aus oder gibst sie an einen Druckdienst.</p>
+            <span class="who you">dein Klick</span></div>
+          <div class="art">
+            <div class="row"><b>Bäckerei Sol</b><span>E-Mail-Entwurf</span></div>
+            <div class="row hit"><b>Freigeben und senden</b><span>1 Klick</span></div>
+            <div class="row"><b>Salon Linde</b><span>Brief als PDF</span></div>
+          </div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 7 von 8</p><h3>Antworten sortieren, Zahlung erkennen</h3>
+            <p>Antworten werden gelesen und eingeordnet: Ja, Frage, Nein, Abmelden. Bei Ja entsteht ein Antwort-Entwurf mit Zahlungslink. Wer sich abmeldet, landet sofort auf der Sperrliste. Stripe meldet, wenn bezahlt wurde.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art">
+            <div class="row hit"><b>„Sim, temos interesse“</b><span>Ja</span></div>
+            <div class="row"><b>Antwort mit Zahlungslink</b><span>Entwurf</span></div>
+            <div class="row hit"><b>Zahlung eingegangen</b><span>Status: bezahlt</span></div>
+          </div>
+        </article>
+
+        <article class="scene">
+          <div><p class="step">Station 8 von 8</p><h3>Fertigstellen, mitrechnen, den besseren Preis wählen</h3>
+            <p>Nach der Zahlung kommt die Seite mit bestätigten Daten online. Jede Ausgabe und jede Einnahme wird gebucht. Zwei Preise laufen gegeneinander, der mit mehr Umsatz pro Laden bekommt danach die meisten neuen Läden.</p>
+            <span class="who auto">läuft allein</span></div>
+          <div class="art"><div class="mono">/*REPORT*/</div></div>
+        </article>
+
+      </div>
+      <div class="ctrl">
+        <button type="button" id="prev">Zurück</button>
+        <button type="button" id="play" class="main">Anhalten</button>
+        <button type="button" id="next">Weiter</button>
+        <span id="pos" class="num"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap">
+    <h2>Was heute fertig ist und was eine echte Probe braucht</h2>
+    <div class="cols">
+      <div>
+        <h3 style="font-size:1.35rem">Gebaut und getestet</h3>
+        <ul class="plain">
+          <li><b>Die ganze Kette</b> von Finden bis Zahlung läuft im Test mit Beispieldaten durch.</li>
+          <li><b>Faktencheck</b> gegen die Website des Ladens.</li>
+          <li><b>Budget-Stopp:</b> Ist das Geld eines Landes verbraucht, entstehen keine neuen Briefe.</li>
+          <li><b>Preistest</b> mit zwei Preisen je Land.</li>
+          <li><b>Cashflow-Bericht</b> im Dashboard und nach jedem Tageslauf.</li>
+          <li><b>Eine Datei fürs Handy</b> für jede Vorschau.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:1.35rem">Noch nie mit echten Kunden gelaufen</h3>
+        <ul class="plain">
+          <li>Es wurde noch <b>kein echter Laden angeschrieben</b> und nichts verkauft.</li>
+          <li>Wie viele Läden antworten und zahlen, <b>weiß niemand vorher</b>. Die ersten 30 Anschreiben zeigen es.</li>
+          <li>Ohne die Schlüssel unten sucht, veröffentlicht und sendet die Maschine nichts.</li>
+          <li>Anzeigen bei Google oder Meta legt die Maschine nicht selbst an.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Ob die 300 € nach einem Monat wieder drin sind, kann kein System zusagen. Rechnerisch reicht ein verkauftes Basis-Paket in Deutschland (490 €) oder vier in Brasilien (4 × R$ 497, rund 320 €).</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Wohin die 300 € gehen</h2>
+    <table class="stack">
+      <tr><th>Land</th><th>Weg zum Kunden</th><th>Kosten</th><th class="r">Budget</th></tr>
+      <tr><td>Deutschland</td><td>Brief mit Bild der Vorschau und QR-Code, persönlich vorbeigehen</td><td class="num">1,20 € je Brief</td><td class="r num">150 €, rund 125 Briefe</td></tr>
+      <tr><td>Brasilien</td><td>E-Mail an veröffentlichte Geschäftsadressen, mit Abmeldung</td><td>fast nichts</td><td class="r num">150 € Reserve für Domain, Fotos, Werkzeuge</td></tr>
+    </table>
+    <table>
+      <tr><th>Paket</th><th class="r">Deutschland</th><th class="r">Brasilien</th></tr>
+      <tr><td>Basis: die Vorschau mit echten Inhalten</td><td class="r num">490 €</td><td class="r num">R$ 497</td></tr>
+      <tr><td>Plus: eigene Domain, Formular, 3 Korrekturrunden</td><td class="r num">990 €</td><td class="r num">R$ 1.497</td></tr>
+      <tr><td>Pro: zweisprachig, SEO-Grundlagen</td><td class="r num">1.490 €</td><td class="r num">R$ 2.497</td></tr>
+    </table>
+    <p style="margin-top:18px;color:var(--soft)">Die Preise sind Startwerte in der <code>.env</code>. Der zweite Testpreis liegt 30 % höher und läuft, sobald es dafür Stripe-Links gibt.</p>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap">
+    <h2>Was du noch einträgst, damit sie startet</h2>
+    <p style="margin-top:12px;color:var(--soft);max-width:60ch">Alles kommt in die Datei <code>.env</code> auf deinem PC, nie in den Chat.</p>
+    <table>
+      <tr><th>Was</th><th>Wofür</th></tr>
+      <tr><td>Firmenname, Adresse, Steuernummer</td><td>Absender in jeder Mail und jedem Brief, Rechnung</td></tr>
+      <tr><td>Stripe-Schlüssel und Zahlungslinks je Paket</td><td>Kunden zahlen, die Maschine erkennt es</td></tr>
+      <tr><td>Google-Places-Schlüssel</td><td>Läden finden</td></tr>
+      <tr><td>Cloudflare-Zugang</td><td>Vorschauen online stellen</td></tr>
+      <tr><td>Postfach (Gmail oder Microsoft)</td><td>Mails senden und Antworten lesen</td></tr>
+      <tr><td>Pixabay-Schlüssel</td><td>Kostenlose Beispielfotos</td></tr>
+    </table>
+    <p style="margin-top:22px">Danach startet ein Befehl den Dauerbetrieb: <code>npm run server</code>. Die Schritte stehen in <code>README.md</code> und <code>docs/server.md</code>.</p>
+  </div>
+</section>
+
+<footer><div class="wrap">Website-Maschine, Stand 7. Dezember 2026. Diese Seite ist eine interne Übersicht und kein Angebot an Kunden.</div></footer>
+
+<script>
+(function(){
+  var scenes=[].slice.call(document.querySelectorAll('.scene')),bar=document.getElementById('bar'),stage=document.getElementById('stage');
+  var play=document.getElementById('play'),pos=document.getElementById('pos'),i=0,timer=null,DUR=7000;
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches,running=!still;
+  scenes.forEach(function(){bar.appendChild(document.createElement('i'))});
+  var ticks=[].slice.call(bar.children);
+  function show(n){
+    i=(n+scenes.length)%scenes.length;
+    scenes.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    ticks.forEach(function(t,k){t.className=k<i?'done':'';});
+    void ticks[i].offsetWidth; ticks[i].className='on'; ticks[i].style.setProperty('--dur',DUR+'ms');
+    pos.textContent=(i+1)+' / '+scenes.length;
+    clearTimeout(timer); if(running) timer=setTimeout(function(){show(i+1)},DUR);
+  }
+  function set(r){running=r;stage.classList.toggle('paused',!r);play.textContent=r?'Anhalten':'Abspielen';show(i)}
+  play.addEventListener('click',function(){set(!running)});
+  document.getElementById('next').addEventListener('click',function(){show(i+1)});
+  document.getElementById('prev').addEventListener('click',function(){show(i-1)});
+  set(running);
+})();
+</script>
+</body>
+</html>

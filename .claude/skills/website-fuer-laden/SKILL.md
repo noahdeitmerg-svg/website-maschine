@@ -60,11 +60,26 @@ Edit `sites/<slug>/brief.json` (schema: `scripts/lib/brief.ts`):
 - Own copy, specific to this business, PT-BR natural (EN for US): `tagline` (≤ 9 words), `intro` (1–2 sentences), `about` (2–3 sentences, editorial layout shows it as a big quote), exactly 3 `highlights`, `steps` for split/bold. No invented facts, no reviews, no awards, no years, no "o melhor".
 - `city` = "Bairro · Cidade".
 
+## 3b. Design (signature-design is the standard)
+Read `DESIGN.md` and the skill `signature-design`. Do NOT take the category preset as it is. Derive the look from the shop's own material (contact sheet, packaging, sign, room):
+- `design.accent` + `design.palette` (bg, surface, ink, muted, line, deep, deepInk, accentInk) from their colours; check contrast.
+- `design.fonts` `{display, body}`: keys of `templates/src/lib/fonts.ts` (install another fontsource package and add it there if the shop's world needs one). `design.displayWeight`, `design.radius`.
+- `design.layout`: `shelf` when products are the point (roastery, shop: product photos per `menu[].items[].image` + `color`); otherwise editorial/arch/split/bold.
+- `labels` so the wording fits the business (`menu: "Sortiment"`, `cta: "Bohnen bestellen"` …). `places` when there are several locations.
+- Write a direction card for the shop into `DESIGN.md`.
+
+## 3c. Material from the web (website, Google Maps, Instagram, Facebook)
+- **Facts** (hours, address, products, prices) may be used from any public source; store the source per field. Their own website wins over social media.
+- **Photos** from their website, Maps or social media belong to the shop or the photographer: use them only with `--local` (shown to Noah or in person). Public preview only with `images.consent`. Never scrape Google Maps (rule 3): Maps photos come via Places API or screenshots Noah sends.
+- **Reviews**: use them to understand tone and strengths; never copy or quote them on the site, never invent any.
+- Functions of the old site (shop, newsletter, cookie banner): list them for Noah. A shop stays linked to their existing shop. No cookie banner unless the new site sets cookies (it does not).
+
 ## 4. Build and check – never deliver unchecked
 ```
 npm run build -- --slug <slug>            # add --local for "nur zum Zeigen vor Ort"
 npm run check -- --slug <slug>
 ```
+Then `npm run factcheck -- --slug <slug>` must be ✓ (every fact is on the shop's own site or has a human source).
 `check` must be ok: Lighthouse mobile ≥ 90, no broken links, no horizontal scroll at 390/1440, no JS errors.
 Then LOOK at `sites/<slug>/check/mobile-top.png`, `mobile.png`, `desktop.png` yourself (Read tool) like a senior web designer:
 - headline fits, no awkward line breaks or orphans, nothing cut off, buttons visible above the fold on mobile
@@ -73,6 +88,7 @@ Fix brief/template and rebuild until it is good. Max 3 rounds.
 
 ## 5. Deliver
 - If `CLOUDFLARE_API_TOKEN` is set and the build is not local-only: `npm run preview -- --slug <slug>` → noindex preview URL. A local-only build cannot be deployed (deploy refuses it, rule 4). Then tell Noah to show the screenshots in person, and once the shop agrees, add the consent and deploy.
+- For the phone: `npm run single-file -- --slug <slug>` → one offline HTML file. Before sending, open it in Playwright at 375 and 1280, confirm 0 broken images and click every link.
 - Send Noah `mobile-top.png` + `desktop.png` with SendUserFile (status normal, display render).
 - Answer in 2–4 short German lines: link (or "lokal unter sites/<slug>/dist"), what was filled in, what is still placeholder.
 

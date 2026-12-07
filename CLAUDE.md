@@ -51,3 +51,6 @@ Respect `PLACES_MAX_CALLS_PER_DAY`, `MAX_LEADS_PER_DAY`, `MAX_PREVIEWS_PER_DAY`,
 - First market: BR. Test area: Recife, Boa Viagem – restaurants/cafés.
 - Data source: hybrid. Google Places only to discover (store `place_id` + website URL as pointer). Name/address/phone/email are taken from the business's own website/imprint and stored with source. Places-derived fields in `leads` are cache only and must be cleared after 30 days (`places_fetched_at`).
 - Hosting: Cloudflare Pages.
+
+## Design
+Für jede Gestaltung gilt der Skill `signature-design` (`C:\Users\noahd\.claude\skills\signature-design\SKILL.md`), Rangordnung siehe Abschnitt 0. Direction-Karten stehen in `DESIGN.md`. Pflicht vor "fertig": jede Seite und jeden Link rendern und im Browser prüfen (Bilder laden, Links funktionieren).

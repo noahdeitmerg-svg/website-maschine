@@ -2,8 +2,9 @@
 import { config } from './config.ts';
 import type { Finding } from './score.ts';
 import { escapeHtml } from './util.ts';
+import { fmt, link as stripeLink, type Variant } from './pricing.ts';
 
-export type MailInput = { name: string; findings: Finding[]; previewUrl: string; lang: 'pt-BR' | 'en' };
+export type MailInput = { name: string; findings: Finding[]; previewUrl: string; lang: 'pt-BR' | 'en'; price?: string };
 export type MailText = { subject: string; text: string; html: string };
 
 const money = (n: number) => (config.prices.currency === 'BRL' ? `R$ ${n.toLocaleString('pt-BR')}` : `${config.prices.currency} ${n}`);
@@ -29,7 +30,7 @@ export function firstMail(m: MailInput): MailText {
     'Por isso montei, sem compromisso, uma prévia de como poderia ficar um site novo para vocês (abra no celular):',
     m.previewUrl,
     '',
-    `Se gostarem, eu coloco o cardápio, as fotos e as informações reais de vocês e deixo no ar em poucos dias. Valor único a partir de ${money(config.prices.basis)}, sem mensalidade obrigatória.`,
+    `Se gostarem, eu coloco o cardápio, as fotos e as informações reais de vocês e deixo no ar em poucos dias. Valor único a partir de ${m.price ?? money(config.prices.basis)}, sem mensalidade obrigatória.`,
     '',
     'É só responder "SIM" que eu explico os próximos passos.',
     '',
@@ -46,7 +47,7 @@ export function firstMail(m: MailInput): MailText {
     'So I put together a free preview of what a new website could look like (best on your phone):',
     m.previewUrl,
     '',
-    `If you like it, I'll add your real menu, photos and details and have it live within days. One-time price from ${money(config.prices.basis)}, no mandatory monthly fee.`,
+    `If you like it, I'll add your real menu, photos and details and have it live within days. One-time price from ${m.price ?? money(config.prices.basis)}, no mandatory monthly fee.`,
     '',
     'Just reply "YES" and I\'ll send the next steps.',
     '',
@@ -85,22 +86,43 @@ export function followUp(m: MailInput): MailText {
   return { subject, text: lines.join('\n'), html: toHtml(lines) };
 }
 
-export function yesReply(m: { name: string; lang: 'pt-BR' | 'en'; slug: string }): MailText {
+export function yesReply(m: { name: string; lang: 'pt-BR' | 'en' | 'de'; slug: string; market?: string; variant?: Variant }): MailText {
+  const mk = m.market ?? (m.lang === 'de' ? 'DE' : m.lang === 'en' ? 'US' : 'BR');
+  const v = m.variant ?? 'A';
+  const P = (k: 'basis' | 'plus' | 'pro') => fmt(mk, k, v);
   const who = config.mail.fromName || config.business.name;
-  const link = (u: string) => (u ? `${u}${u.includes('?') ? '&' : '?'}client_reference_id=${m.slug}` : '(link)');
+  const withRef = (u: string) => (u ? `${u}${u.includes('?') ? '&' : '?'}client_reference_id=${m.slug}` : '(link)');
+  const legacy = { basis: config.stripe.links.basis, plus: config.stripe.links.plus, pro: config.stripe.links.pro };
+  const S = (k: 'basis' | 'plus' | 'pro') => withRef(stripeLink(mk, k, v) || (mk === 'BR' && v === 'A' ? legacy[k] : ''));
   const form = config.formUrl ? `${config.formUrl}${config.formUrl.includes('?') ? '&' : '?'}lead=${m.slug}` : '(formulário)';
-  const p = config.prices;
-  const lines = m.lang === 'pt-BR' ? [
+  const lines = m.lang === 'de' ? [
+    'Das freut mich!',
+    '',
+    'So geht es weiter:',
+    '1. Paket wählen und sicher per Stripe zahlen (Karte, SEPA, Klarna je nach Verfügbarkeit):',
+    `   • Basis – ${P('basis')}: die Vorschau-Website mit Ihren echten Inhalten`,
+    `   ${S('basis')}`,
+    `   • Plus – ${P('plus')}: zusätzlich eigene Domain, Anfrageformular und 3 Korrekturrunden`,
+    `   ${S('plus')}`,
+    `   • Pro – ${P('pro')}: zusätzlich zweisprachig und SEO-Grundlagen`,
+    `   ${S('pro')}`,
+    `2. Kurzes Formular ausfüllen (Firmendaten, Logo, Fotos, Wunschdomain): ${form}`,
+    '3. Nach wenigen Tagen erhalten Sie die fertige Website zur Freigabe, dann geht sie online.',
+    '',
+    'Ich brauche keine Passwörter von Ihnen. Bei einer eigenen Domain schicke ich eine 2-Minuten-Anleitung.',
+    '',
+    who,
+  ] : m.lang === 'pt-BR' ? [
     'Que bom! 🙂',
     '',
     'Funciona assim:',
     `1. Escolha o pacote e pague com cartão ou Pix pelo link seguro (Stripe):`,
-    `   • Básico – ${money(p.basis)}: o site da prévia com os dados reais de vocês`,
-    `   ${link(config.stripe.links.basis)}`,
-    `   • Plus – ${money(p.plus)}: + domínio próprio, formulário de reservas e 3 rodadas de ajustes`,
-    `   ${link(config.stripe.links.plus)}`,
-    `   • Pro – ${money(p.pro)}: + português/inglês, reservas online e SEO básico`,
-    `   ${link(config.stripe.links.pro)}`,
+    `   • Básico – ${P('basis')}: o site da prévia com os dados reais de vocês`,
+    `   ${S('basis')}`,
+    `   • Plus – ${P('plus')}: + domínio próprio, formulário de reservas e 3 rodadas de ajustes`,
+    `   ${S('plus')}`,
+    `   • Pro – ${P('pro')}: + português/inglês, reservas online e SEO básico`,
+    `   ${S('pro')}`,
     `2. Preencha este formulário curto (dados da empresa, logo, fotos, domínio desejado): ${form}`,
     '3. Em poucos dias envio o site final para vocês aprovarem e coloco no ar.',
     '',
@@ -113,16 +135,16 @@ export function yesReply(m: { name: string; lang: 'pt-BR' | 'en'; slug: string }
     '',
     'How it works:',
     `1. Pick a package and pay securely (Stripe):`,
-    `   • Basic – ${money(p.basis)}: ${link(config.stripe.links.basis)}`,
-    `   • Plus – ${money(p.plus)} (own domain, booking form, 3 revision rounds): ${link(config.stripe.links.plus)}`,
-    `   • Pro – ${money(p.pro)} (bilingual, online booking, SEO basics): ${link(config.stripe.links.pro)}`,
+    `   • Basic – ${P('basis')}: ${S('basis')}`,
+    `   • Plus – ${P('plus')} (own domain, booking form, 3 revision rounds): ${S('plus')}`,
+    `   • Pro – ${P('pro')} (bilingual, online booking, SEO basics): ${S('pro')}`,
     `2. Fill in this short form (business details, logo, photos, domain): ${form}`,
     '3. Within days you get the final site to approve, then it goes live.',
     '',
     "I never need any password from you – if you have a domain, I'll send a 2-minute guide.",
     who,
   ];
-  return { subject: m.lang === 'pt-BR' ? `Próximos passos – site do ${m.name}` : `Next steps – ${m.name} website`, text: lines.join('\n'), html: toHtml(lines) };
+  return { subject: m.lang === 'de' ? `Nächste Schritte – Website für ${m.name}` : m.lang === 'pt-BR' ? `Próximos passos – site do ${m.name}` : `Next steps – ${m.name} website`, text: lines.join('\n'), html: toHtml(lines) };
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

@@ -1,5 +1,5 @@
 ---
-import { brief, s, isPreview, maker, telHref, isFood, aiImages, stockImages } from '../lib/data';
+import { brief, s, isPreview, maker, telHref, menuLabel, aiImages, stockImages } from '../lib/data';
 const year = new Date().getFullYear();
 const socials = Object.entries(brief.socials ?? {}).filter(([, v]) => v) as [string, string][];
 const label: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', ifood: 'iFood', tiktok: 'TikTok' };
@@ -11,15 +11,16 @@ const label: Record<string, string> = { instagram: 'Instagram', facebook: 'Faceb
       <p class="mt-3 max-w-sm text-deep-ink/70">{brief.tagline}</p>
     </div>
     <div class="space-y-2 text-sm text-deep-ink/80">
-      <p class="eyebrow !text-deep-ink/50">{s.findUs}</p>
+      <p class="font-semibold text-deep-ink">{s.findUs}</p>
       {brief.address && <p>{brief.address}</p>}
       {telHref && <p><a href={telHref} class="hover:text-deep-ink">{brief.phone}</a></p>}
       {brief.email && !isPreview && <p><a href={`mailto:${brief.email}`} class="hover:text-deep-ink">{brief.email}</a></p>}
     </div>
     <div class="space-y-2 text-sm text-deep-ink/80">
-      <p class="eyebrow !text-deep-ink/50">{s.followUs}</p>
+      <p class="font-semibold text-deep-ink">{s.followUs}</p>
       {socials.map(([k, v]) => <p><a href={v} rel="noopener" class="hover:text-deep-ink">{label[k] ?? k}</a></p>)}
-      <p><a href="/cardapio/" class="hover:text-deep-ink">{isFood ? s.nav.menu : s.nav.services}</a></p>
+      <p><a href="/cardapio/" class="hover:text-deep-ink">{menuLabel}</a></p>
+      <p><a href="/contato/" class="hover:text-deep-ink">{s.nav.contact}</a></p>
       <p><a href="/privacidade/" class="hover:text-deep-ink">{s.privacy}</a></p>
     </div>
   </div>

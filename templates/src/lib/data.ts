@@ -25,17 +25,25 @@ export function bookingHref(): string | undefined {
   return '/contato/';
 }
 
+const L = brief.labels ?? {};
+export const menuLabel = L.menu ?? (isFood ? s.nav.menu : s.nav.services);
+export const menuTitle = L.menuTitle ?? (isFood ? s.fullMenu : s.nav.services);
+export const seeMenuLabel = L.seeMenu ?? (isFood ? s.seeMenu : s.seeServices);
+/** Banner note must match what the pictures really are (rule 4 + honesty). */
+export const previewNote = !brief.images || (!brief.images.hero && !brief.images.gallery?.length) ? s.previewNone
+  : brief.images.source === 'ai' || brief.images.source === 'stock' || (brief.images.aiGenerated && !brief.images.source) ? s.previewNote : s.previewOwn;
 /** Main call-to-action label per category. */
-export const ctaLabel = ['restaurant', 'bar'].includes(brief.category) ? s.book
+export const ctaLabel = L.cta ?? (['restaurant', 'bar'].includes(brief.category) ? s.book
   : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order
-  : ['workshop', 'trades'].includes(brief.category) ? s.quoteTitle : s.bookGeneric;
-export const ctaShort = ['restaurant', 'bar'].includes(brief.category) ? s.bookShort
+  : ['workshop', 'trades'].includes(brief.category) ? s.quoteTitle : s.bookGeneric);
+export const ctaShort = L.ctaShort ?? L.cta ?? (['restaurant', 'bar'].includes(brief.category) ? s.bookShort
   : ['cafe', 'bakery', 'shop'].includes(brief.category) ? s.order
-  : ['workshop', 'trades'].includes(brief.category) ? s.quoteShort : s.bookGeneric;
+  : ['workshop', 'trades'].includes(brief.category) ? s.quoteShort : s.bookGeneric);
 
-export const closing = isFood ? { title: s.closingTitle, text: s.closingText }
+const closingBase = ['restaurant', 'bar'].includes(brief.category) ? { title: s.closingTitle, text: s.closingText }
   : ['workshop', 'trades'].includes(brief.category) ? s.closingQuote
-  : brief.category === 'shop' ? s.closingShop : s.closingService;
+  : ['shop', 'cafe', 'bakery'].includes(brief.category) ? s.closingShop : s.closingService;
+export const closing = { title: L.closingTitle ?? closingBase.title, text: L.closingText ?? closingBase.text };
 
 /** All photos in display order (hero first, no duplicates). Layouts take what they need from the front. */
 export const photos: string[] = [...new Set([brief.images?.hero, ...(brief.images?.gallery ?? [])].filter((x): x is string => !!x))];

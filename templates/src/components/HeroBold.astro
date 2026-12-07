@@ -20,8 +20,8 @@ const field = 'mt-1.5 w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 t
   <div class="absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
   <div class="wrap relative grid items-center gap-12 py-14 md:grid-cols-[1.15fr_0.85fr] md:py-24">
     <div>
-      {brief.city && <p class="inline-flex items-center gap-2 rounded-full bg-deep-ink/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-deep-ink/80"><span class="h-1.5 w-1.5 rounded-full bg-accent"></span>{brief.city}</p>}
-      <h1 class="mt-6 text-[clamp(2.4rem,6.2vw,4.6rem)] font-bold uppercase leading-[0.98] !tracking-[-0.01em]">{brief.tagline}</h1>
+      {brief.city && <p class="text-[0.95rem] font-medium text-deep-ink/75">{brief.city}</p>}
+      <h1 class="mt-6 text-[clamp(2.4rem,6.2vw,4.6rem)] font-bold leading-[0.98]">{brief.tagline}</h1>
       <p class="mt-6 max-w-xl text-lg leading-relaxed text-deep-ink/75">{brief.intro}</p>
       <ul class="mt-8 space-y-3">
         {brief.highlights.slice(0, 3).map((h) => (

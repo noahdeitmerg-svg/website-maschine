@@ -9,6 +9,7 @@ import { config, ROOT } from './lib/config.ts';
 import { openDb, usedToday, setStatus } from './lib/db.ts';
 import { approve, rejectDraft, send } from './outreach.ts';
 import { block } from './lib/shared.ts';
+import { report, recordCost } from './cashflow.ts';
 import { escapeHtml as e } from './lib/util.ts';
 
 const db = openDb();
@@ -52,7 +53,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 button{border:0;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}.go{background:var(--ok);color:#fff}.no{background:#eee}.acc{background:var(--acc);color:#fff}
 .flash{background:#fff3cd;border:1px solid #f0d78a;padding:10px 14px;border-radius:10px}.mut{color:var(--mut)}.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#eee;font-size:12px}
 a{color:var(--acc)}</style>
-<header><b>Website-Maschine</b><a href="/">Übersicht</a><a href="/drafts">Freigabe</a><a href="/replies">Antworten</a><a href="/leads">Leads</a><a href="/calls">Ohne E-Mail</a><span class="mut" style="margin-left:auto;color:#cfd">${e(config.owner)} · ${e(config.market)} · Versand: ${e(config.mail.sendMode)}</span></header>
+<header><b>Website-Maschine</b><a href="/">Übersicht</a><a href="/drafts">Freigabe</a><a href="/replies">Antworten</a><a href="/leads">Leads</a><a href="/calls">Ohne E-Mail</a><a href="/cashflow">Cashflow</a><span class="mut" style="margin-left:auto;color:#cfd">${e(config.owner)} · ${e(config.market)} · Versand: ${e(config.mail.sendMode)}</span></header>
 <main>${flash ? `<p class="flash">${e(flash)}</p>` : ''}${body}</main></html>`;
 }
 
@@ -113,6 +114,13 @@ function leads(): string {
     <td>${r.preview ? `<a href="${e(String(r.preview))}" target="_blank" rel="noopener">öffnen</a>` : '–'}</td><td>${e(String(r.owner))}</td></tr>`).join('')}</table>`;
 }
 
+function cashflow(): string {
+  const rows = all('SELECT day, kind, market, channel, amount_cents, currency, note FROM ledger ORDER BY id DESC LIMIT 100');
+  return `<h2>Cashflow</h2><pre style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap">${e(report(db, 30))}</pre>
+  <h2>Buchungen</h2><table><tr><th>Tag</th><th>Art</th><th>Markt</th><th>Kanal</th><th>Betrag</th><th>Notiz</th></tr>${rows.map((r) => `<tr><td>${e(String(r.day))}</td><td>${r.kind === 'cost' ? 'Ausgabe' : 'Einnahme'}</td><td>${e(String(r.market))}</td><td>${e(String(r.channel ?? ''))}</td><td>${(Number(r.amount_cents) / 100).toFixed(2)} ${e(String(r.currency))}</td><td>${e(String(r.note ?? ''))}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Noch keine Buchungen.</td></tr>'}</table>
+  <p class="mut">Andere Ausgaben buchen: <code>npm run cashflow -- spend --market DE --channel ads --eur 12.50 --note "Google Ads"</code></p>`;
+}
+
 function calls(): string {
   const rows = all(`SELECT l.*, (SELECT url FROM previews p WHERE p.lead_id = l.id AND deleted_at IS NULL ORDER BY id DESC LIMIT 1) AS preview
     FROM leads l WHERE l.contact_email IS NULL AND l.status = 'vorschau_gebaut' AND l.owner = ?`, config.owner);
@@ -167,7 +175,8 @@ createServer(async (req, res) => {
         const m = one('SELECT lead_id FROM mails WHERE id = ?', id) as { lead_id: number };
         db.prepare("UPDATE mails SET state = 'gesendet', sent_at = datetime('now'), approved_by = ? WHERE id = ?").run(config.owner, id);
         setStatus(db, m.lead_id, 'gesendet');
-        return redirect(res, '/drafts', 'Brief als verschickt markiert.');
+        recordCost(db, 'DE', 'brief', config.budget.letterCostEur, 'Druck + Porto', `letter-${id}`);
+        return redirect(res, '/drafts', 'Brief als verschickt markiert, Kosten gebucht.');
       }
       if (url.pathname === '/reclass') {
         const k = f.get('k') ?? 'frage';
@@ -184,7 +193,7 @@ createServer(async (req, res) => {
       const img = await readFile(join(ROOT, 'sites', slug, 'preview-mobile.png')).catch(() => null);
       return img ? res.writeHead(200, { 'Content-Type': 'image/png' }).end(img) : res.writeHead(404).end();
     }
-    const views: Record<string, () => string> = { '/': overview, '/drafts': drafts, '/replies': replies, '/leads': leads, '/calls': calls };
+    const views: Record<string, () => string> = { '/': overview, '/drafts': drafts, '/replies': replies, '/leads': leads, '/calls': calls, '/cashflow': cashflow };
     const view = views[url.pathname];
     if (!view) return res.writeHead(404).end('not found');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page(view(), url.searchParams.get('f') ?? ''));

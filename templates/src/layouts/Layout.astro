@@ -13,7 +13,7 @@ const vars = [
   `--c-bg:${theme.bg}`, `--c-surface:${theme.surface}`, `--c-ink:${theme.ink}`, `--c-muted:${theme.muted}`,
   `--c-line:${theme.line}`, `--c-accent:${theme.accent}`, `--c-accent-ink:${theme.accentInk}`,
   `--c-deep:${theme.deep}`, `--c-deep-ink:${theme.deepInk}`, `--f-display:${theme.display}`, `--f-body:${theme.body}`,
-  `--r-brand:${theme.radius}`, `--display-em-style:${theme.displayStyle}`,
+  `--r-brand:${theme.radius}`, ...(theme.displayWeight ? [`--w-display:${theme.displayWeight}`] : []), `--display-em-style:${theme.displayStyle}`,
 ].join(';');
 const ICONS = {
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',

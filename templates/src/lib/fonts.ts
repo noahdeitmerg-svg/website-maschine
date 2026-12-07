@@ -1,6 +1,10 @@
 // Fonts are self-hosted (no Google Fonts request = faster + LGPD-friendly).
 // build-site.ts copies the listed files to dist/_fonts/.
-export const FONT_FILES: Record<string, { family: string; files: { file: string; style: string; weight: string }[] }> = {
+export const FONT_FILES: Record<string, { family: string; fallback?: string; files: { file: string; style: string; weight: string }[] }> = {
+  besley: { family: 'Besley Variable', fallback: 'Georgia, serif', files: [
+    { file: '@fontsource-variable/besley/files/besley-latin-wght-normal.woff2', style: 'normal', weight: '400 900' }] },
+  'hanken-grotesk': { family: 'Hanken Grotesk Variable', fallback: 'system-ui, sans-serif', files: [
+    { file: '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2', style: 'normal', weight: '100 900' }] },
   fraunces: { family: 'Fraunces Variable', files: [
     { file: '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2', style: 'normal', weight: '100 900' },
     { file: '@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2', style: 'italic', weight: '100 900' }] },

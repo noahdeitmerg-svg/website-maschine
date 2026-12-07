@@ -12,6 +12,9 @@ import Faq from '../components/Faq.astro';
 import HoursMap from '../components/HoursMap.astro';
 import Closing from '../components/Closing.astro';
 import Gallery from '../components/Gallery.astro';
+import HeroShelf from '../components/HeroShelf.astro';
+import Shelf from '../components/Shelf.astro';
+import Places from '../components/Places.astro';
 import { theme } from '../lib/data';
 const L = theme.layout;
 ---
@@ -19,5 +22,6 @@ const L = theme.layout;
   {L === 'editorial' && <><HeroEditorial /><Statement /><Menu limit={8} /><Highlights /><Gallery skip={3} /><HoursMap /><Closing /></>}
   {L === 'arch' && <><Hero /><Highlights /><Menu limit={8} /><Gallery /><HoursMap /><Closing /></>}
   {L === 'split' && <><HeroSplit /><Menu limit={8} /><Highlights /><Gallery /><Faq /><HoursMap /><Closing /></>}
+  {L === 'shelf' && <><HeroShelf /><Shelf /><Places /><Highlights /><Faq /><Closing /></>}
   {L === 'bold' && <><HeroBold /><Menu limit={9} /><Steps /><Gallery /><Faq /><HoursMap /><Closing /></>}
 </Layout>

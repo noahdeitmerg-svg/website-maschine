@@ -7,4 +7,4 @@ const srcset = srcsetFor(src, width);
 ---
 <img src={src} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt ?? altFor(src)} width={width} height={height}
   loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" class={cls} />
-{imageLabel && <span class="pointer-events-none absolute left-2 top-2 z-[1] rounded-full bg-black/65 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white">{imageLabel}</span>}
+{imageLabel && <span class="pointer-events-none absolute left-2 top-2 z-[1] rounded-full bg-black/65 px-2.5 py-1 text-[0.7rem] font-semibold text-white">{imageLabel}</span>}

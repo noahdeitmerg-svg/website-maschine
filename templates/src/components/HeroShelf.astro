@@ -1,0 +1,23 @@
+---
+// Product-first hero: one colour field taken from the shop's own material, statement left, their photo large right.
+import Photo from './Photo.astro';
+import { brief, photos, bookingHref, ctaLabel, seeMenuLabel } from '../lib/data';
+---
+<section class="bg-accent text-accent-ink">
+  <div class="wrap grid items-end gap-10 pb-0 pt-12 md:grid-cols-[1.15fr_0.85fr] md:gap-14 md:pt-20">
+    <div class="pb-0 md:pb-20">
+      {brief.city && <p class="text-[0.95rem] font-medium text-accent-ink/80">{brief.city}</p>}
+      <h1 class="mt-4 text-[clamp(2.4rem,5.6vw,4.5rem)] leading-[1.1]">{brief.tagline}</h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-accent-ink/90">{brief.intro}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={bookingHref()} class="btn bg-accent-ink text-accent hover:bg-accent-ink/90">{ctaLabel}</a>
+        <a href="#sortiment" class="btn border border-accent-ink/45 text-accent-ink hover:bg-accent-ink/10">{seeMenuLabel}</a>
+      </div>
+    </div>
+    {photos[0] && (
+      <div class="relative aspect-[4/5] w-full overflow-hidden rounded-t-brand md:aspect-[5/6]">
+        <Photo src={photos[0]} eager sizes="(min-width: 768px) 40vw, 100vw" width={923} height={1375} />
+      </div>
+    )}
+  </div>
+</section>

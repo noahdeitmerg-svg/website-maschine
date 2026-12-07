@@ -1,5 +1,5 @@
 ---
-import { brief, s, isFood } from '../lib/data';
+import { brief, s, menuTitle } from '../lib/data';
 interface Props { limit?: number; showHeader?: boolean; }
 const { limit, showHeader = true } = Astro.props;
 const sections = brief.menu ?? [];
@@ -27,17 +27,15 @@ const placeholder = (PH[brief.category] ?? PH.restaurant).map((n) => [n, '—'])
   {showHeader && (
     <div class="reveal flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p class="eyebrow">{isFood ? s.nav.menu : s.nav.services}</p>
-        <h2 class="mt-4 text-4xl md:text-5xl">{isFood ? s.fullMenu : s.nav.services}</h2>
+        <h2 class="text-4xl md:text-5xl">{menuTitle}</h2>
       </div>
-      {limit && sections.length > 0 && <a href="/cardapio/" class="btn-ghost">{s.menuAll} →</a>}
+      {limit && sections.length > 0 && <a href="/cardapio/" class="btn-ghost">{s.menuAll}</a>}
     </div>
   )}
   {shown.length > 0 && !priced ? (
     <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {shown.flatMap((sec) => sec.items).map((it, i) => (
-        <li class="reveal card group flex items-start gap-4 p-6 transition hover:-translate-y-0.5 hover:border-accent/40" style={`transition-delay:${(i % 3) * 70}ms`}>
-          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-brand bg-accent/10 font-display text-lg text-accent">{String(i + 1).padStart(2, '0')}</span>
+      {shown.flatMap((sec) => sec.items).map((it) => (
+        <li class="reveal card group flex items-start gap-4 p-6">
           <span><span class="block text-lg font-semibold leading-snug">{it.name}</span>{it.desc && <span class="mt-1 block text-sm text-muted">{it.desc}</span>}</span>
         </li>
       ))}

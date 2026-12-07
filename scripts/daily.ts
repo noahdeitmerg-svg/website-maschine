@@ -8,6 +8,7 @@ import { config, ROOT } from './lib/config.ts';
 import { openDb, usedToday } from './lib/db.ts';
 import { syncSperrliste } from './lib/shared.ts';
 import { arg, today } from './lib/util.ts';
+import { report } from './cashflow.ts';
 
 const log: string[] = [];
 const say = (s: string) => { console.log(s); log.push(s); };
@@ -53,6 +54,8 @@ async function main() {
   if (mailReady && !dry) node('outreach.ts', 'send'); // sends only approved mails (Phase 1) – or drafts too in auto mode after PHASE1_UNTIL
   const waiting = db.prepare("SELECT count(*) AS n FROM mails WHERE state = 'entwurf'").get() as { n: number };
   say(`\nWartet auf Freigabe: ${waiting.n} · Mails heute: ${usedToday(db, 'mail')}/${config.caps.mails} · Places heute: ${usedToday(db, 'places_call')}/${config.caps.places}`);
+
+  say('\n' + report(db, 30));
 
   if (arg('git') === 'true') {
     git('add', 'data/shared');

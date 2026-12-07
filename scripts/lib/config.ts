@@ -51,6 +51,13 @@ export const config = {
     pro: num('PRICE_PRO', 2497),
     hosting: num('PRICE_HOSTING_MONTHLY', 49),
   },
+  budget: {
+    totalEur: num('BUDGET_TOTAL_EUR', 300),
+    shareDE: num('BUDGET_SHARE_DE', 0.5),   // rest goes to BR
+    eurToBrl: num('EUR_TO_BRL', 6.2),
+    letterCostEur: num('LETTER_COST_EUR', 1.2), // print + postage per letter
+    minSamplesPerVariant: num('PRICE_TEST_MIN_SAMPLES', 15),
+  },
   formUrl: str('CUSTOMER_FORM_URL'),
   business: {
     name: str('BUSINESS_NAME'),

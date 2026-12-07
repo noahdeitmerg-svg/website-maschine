@@ -15,6 +15,9 @@ import { firstMail, followUp } from './lib/mailtext.ts';
 import { sendMail } from './lib/mailer.ts';
 import { arg, escapeHtml, playwright, today } from './lib/util.ts';
 import type { Finding } from './lib/score.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import { pickVariant, requireBudget, BudgetError } from './cashflow.ts';
+import { fmt } from './lib/pricing.ts';
 
 const db = openDb();
 
@@ -29,12 +32,17 @@ function candidates(status: string): Row[] {
 
 const lang = (market: string) => (market === 'US' ? 'en' : 'pt-BR') as 'pt-BR' | 'en';
 
+/** Letters drafted but not posted yet – their cost is already reserved. */
+const pendingLetters = () => (db.prepare("SELECT count(*) AS n FROM mails WHERE kind = 'brief' AND state = 'entwurf'").get() as { n: number }).n;
+
 export async function draft(): Promise<void> {
   let mails = 0, letters = 0, noContact: string[] = [];
   for (const l of candidates('vorschau_gebaut')) {
     const findings = JSON.parse(l.findings) as Finding[];
     const name = (l.name ?? l.slug).replace(/\s*\(Teste\)\s*$/, '');
     if (l.market !== 'BR' && l.market !== 'US') { // DE/EU and unknown markets: no cold email, letter only
+      // every letter costs print + postage: stop when the market's budget is used up
+      try { requireBudget(db, 'DE', config.budget.letterCostEur * (1 + pendingLetters())); } catch (e) { if (e instanceof BudgetError) { console.log(e.message); break; } throw e; }
       await letter(l, name, findings);
       setStatus(db, l.id, 'entwurf');
       letters++;
@@ -42,7 +50,7 @@ export async function draft(): Promise<void> {
     }
     if (!l.contact_email) { noContact.push(`${name} (${l.phone ?? 'kein Telefon'})`); continue; }
     if (isBlocked(db, l.contact_email)) { setStatus(db, l.id, 'abgemeldet'); continue; }
-    const m = firstMail({ name, findings, previewUrl: l.preview_url, lang: lang(l.market) });
+    const m = firstMail({ name, findings, previewUrl: l.preview_url, lang: lang(l.market), price: fmt(l.market, 'basis', pickVariant(db, l.id, l.market)) });
     db.prepare("INSERT INTO mails (lead_id, kind, direction, to_address, subject, body, html, state) VALUES (?, 'erstmail', 'out', ?, ?, ?, ?, 'entwurf')")
       .run(l.id, l.contact_email, m.subject, m.text, m.html);
     setStatus(db, l.id, 'entwurf');
@@ -121,20 +129,23 @@ export async function send(): Promise<{ sent: number; skipped: number; errors: s
 async function letter(l: Row, name: string, findings: Finding[]): Promise<void> {
   const qr = await QRCode.toDataURL(l.preview_url, { margin: 1, width: 360 });
   const b = config.business;
+  const shotFile = join(ROOT, 'sites', l.slug, 'preview-mobile.png');
+  const shot = existsSync(shotFile) ? `data:image/png;base64,${readFileSync(shotFile).toString('base64')}` : '';
+  const price = fmt('DE', 'basis', pickVariant(db, l.id, 'DE'));
   const points = findings.slice(0, 2).map((f) => `<li>${escapeHtml(f.de)}</li>`).join('');
   const html = `<!doctype html><html lang="de"><meta charset="utf-8"><style>
     @page{size:A4;margin:22mm 20mm}body{font:11pt/1.5 Georgia,serif;color:#222}
     .from{font-size:8pt;color:#666;border-bottom:1px solid #ccc;margin-top:18mm;width:85mm}.to{margin:3mm 0 18mm;min-height:30mm}
-    .qr{float:right;text-align:center;font:8pt Arial;margin:0 0 4mm 6mm}.qr img{width:42mm}</style>
+    .qr{float:right;text-align:center;font:8pt Arial;margin:0 0 4mm 6mm}.qr img{width:42mm}.qr .shot{width:42mm;border:1px solid #ccc;border-radius:3mm;margin-bottom:3mm;display:block}</style>
     <div class="from">${escapeHtml([b.name, b.address].filter(Boolean).join(' · '))}</div>
     <div class="to">${escapeHtml(name)}<br>${escapeHtml(l.address ?? '').replace(/, /g, '<br>')}</div>
     <p style="text-align:right">${new Date().toLocaleDateString('de-DE')}</p>
     <p><b>Eine Website-Idee für ${escapeHtml(name)}</b></p>
-    <div class="qr"><img src="${qr}" alt=""><br>Vorschau ansehen</div>
+    <div class="qr">${shot ? `<img class="shot" src="${shot}" alt="">` : ''}<img src="${qr}" alt=""><br>Vorschau ansehen</div>
     <p>Guten Tag,</p>
     <p>beim Blick auf Ihren Online-Auftritt sind mir zwei Dinge aufgefallen:</p><ul>${points}</ul>
     <p>Deshalb habe ich unverbindlich eine Vorschau gebaut, wie eine neue Website für Sie aussehen könnte. Scannen Sie einfach den QR-Code mit dem Handy oder öffnen Sie:<br><b>${escapeHtml(l.preview_url)}</b></p>
-    <p>Gefällt sie Ihnen, baue ich sie mit Ihren echten Inhalten fertig und schalte sie in wenigen Tagen live – einmalig ab ${config.prices.basis} ${config.prices.currency}.</p>
+    <p>Gefällt sie Ihnen, baue ich sie mit Ihren echten Inhalten fertig und schalte sie in wenigen Tagen live – einmalig ab ${price}.</p>
     <p>Ich freue mich über eine kurze Antwort per E-Mail oder Telefon.</p>
     <p>Mit freundlichen Grüßen<br>${escapeHtml(config.mail.fromName || b.name)}</p>
     <p style="font-size:8pt;color:#666;margin-top:14mm">${escapeHtml([b.name, b.address, b.website, config.mail.fromAddress].filter(Boolean).join(' · '))}<br>

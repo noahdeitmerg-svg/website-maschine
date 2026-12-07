@@ -19,7 +19,8 @@ export type Brief = {
   whatsapp?: string;               // digits only incl. country code, e.g. 5581999990000
   email?: string;
   hours?: { days: string; time: string }[];
-  menu?: { section: string; items: { name: string; desc?: string; price?: string }[] }[];
+  places?: { name: string; address: string; note?: string; hours: { days: string; time: string }[] }[]; // several locations, each with own hours
+  menu?: { section: string; items: { name: string; desc?: string; price?: string; image?: string; color?: string }[] }[]; // image/color: product photo + its own backdrop colour (shelf layout)
   menuNote?: string;               // e.g. "Cardápio de exemplo – valores a confirmar"
   faq?: { q: string; a: string }[];       // only real answers (from business or customer)
   steps?: { title: string; text: string }[]; // "how it works" – our own copy, process only (no facts)
@@ -31,7 +32,13 @@ export type Brief = {
     legalName?: string; taxId?: string; address?: string; email?: string; responsible?: string; confirmedAt?: string;
   };
   domain?: string;                 // final custom domain
-  design?: { layout?: 'editorial' | 'arch' | 'split' | 'bold'; mode?: 'light' | 'dark'; accent?: string }; // overrides of the category theme
+  design?: {                        // overrides of the category theme – derive them from the shop's own material (DESIGN.md)
+    layout?: 'editorial' | 'arch' | 'split' | 'bold' | 'shelf'; mode?: 'light' | 'dark'; accent?: string;
+    palette?: { bg?: string; surface?: string; ink?: string; muted?: string; line?: string; deep?: string; deepInk?: string; accentInk?: string };
+    fonts?: { display?: string; body?: string };   // keys of FONT_FILES in templates/src/lib/fonts.ts
+    radius?: string; displayWeight?: number;
+  };
+  labels?: { menu?: string; menuTitle?: string; seeMenu?: string; cta?: string; ctaShort?: string; closingTitle?: string; closingText?: string }; // wording that fits this business (e.g. "Sortiment" for a roastery)
   sources: Record<string, string>; // field -> URL or "own copy" / "customer form <date>"
 };
 

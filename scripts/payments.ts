@@ -6,6 +6,7 @@
 import Stripe from 'stripe';
 import { config, requireEnv } from './lib/config.ts';
 import { openDb, setStatus } from './lib/db.ts';
+import { recordRevenue } from './cashflow.ts';
 
 const db = openDb();
 
@@ -20,10 +21,11 @@ function packageFor(amount: number): 'basis' | 'plus' | 'pro' | 'hosting' {
 
 export function recordPayment(s: Pick<Stripe.Checkout.Session, 'id' | 'client_reference_id' | 'amount_total' | 'currency' | 'created' | 'payment_status'>): string | undefined {
   if (s.payment_status !== 'paid' || !s.client_reference_id) return;
-  const lead = db.prepare('SELECT id, slug, status FROM leads WHERE slug = ?').get(s.client_reference_id) as { id: number; slug: string; status: string } | undefined;
+  const lead = db.prepare('SELECT id, slug, status, market FROM leads WHERE slug = ?').get(s.client_reference_id) as { id: number; slug: string; status: string; market: string } | undefined;
   if (!lead) return;
   const r = db.prepare('INSERT OR IGNORE INTO payments (lead_id, package, amount_cents, currency, stripe_ref, paid_at) VALUES (?, ?, ?, ?, ?, ?)')
     .run(lead.id, packageFor(s.amount_total ?? 0), s.amount_total ?? 0, (s.currency ?? '').toUpperCase(), s.id, new Date(s.created * 1000).toISOString());
+  if (r.changes) recordRevenue(db, lead.market, s.amount_total ?? 0, s.currency ?? 'eur', s.id, lead.slug);
   if (r.changes && !['live', 'uebergeben'].includes(lead.status)) setStatus(db, lead.id, 'bezahlt');
   return r.changes ? lead.slug : undefined;
 }

@@ -5,12 +5,11 @@ const mapSrc = brief.mapQuery ? `https://www.google.com/maps?q=${encodeURICompon
 <section id="horarios" class="bg-deep text-deep-ink">
   <div class="wrap grid gap-12 py-20 md:grid-cols-2 md:gap-16 md:py-28">
     <div class="reveal">
-      <p class="eyebrow !text-deep-ink/60">{s.hoursTitle}</p>
-      <h2 class="mt-4 text-4xl md:text-5xl">{s.findUs}</h2>
+      <h2 class="text-4xl leading-tight md:text-5xl">{s.hoursTitle}</h2>
       {brief.hours?.length ? (
         <dl class="mt-10 divide-y divide-deep-ink/15 border-y border-deep-ink/15">
           {brief.hours.map((h) => (
-            <div class="flex justify-between gap-6 py-4"><dt class="text-deep-ink/75">{h.days}</dt><dd class="font-semibold tabular-nums">{h.time}</dd></div>
+            <div class="flex justify-between gap-6 py-4"><dt class="text-deep-ink/75">{h.days}</dt><dd class="shrink-0 whitespace-nowrap font-semibold tabular-nums">{h.time}</dd></div>
           ))}
         </dl>
       ) : (

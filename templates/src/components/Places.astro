@@ -1,0 +1,28 @@
+---
+// One block per location (brief.places) with its own hours; falls back to the single address + hours.
+import { brief, s, telHref } from '../lib/data';
+const places = brief.places?.length ? brief.places
+  : [{ name: brief.name, address: brief.address ?? '', hours: brief.hours ?? [], note: undefined as string | undefined }];
+const route = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+---
+<section id="horarios" class="bg-deep text-deep-ink">
+  <div class="wrap py-20 md:py-28">
+    <h2 class="text-4xl leading-tight md:text-5xl">{s.hoursTitle}</h2>
+    <div class="mt-12 grid gap-12 md:grid-cols-2 md:gap-16">
+      {places.map((p) => (
+        <div>
+          <h3 class="text-2xl">{p.name}</h3>
+          {p.note && <p class="mt-3 max-w-md text-deep-ink/80">{p.note}</p>}
+          <dl class="mt-6 divide-y divide-deep-ink/15 border-y border-deep-ink/15">
+            {p.hours.map((h) => (
+              <div class="flex justify-between gap-6 py-3.5"><dt class="text-deep-ink/80">{h.days}</dt><dd class="shrink-0 whitespace-nowrap font-semibold tabular-nums">{h.time}</dd></div>
+            ))}
+          </dl>
+          <p class="mt-6 text-lg">{p.address}</p>
+          <a href={route(p.address)} class="btn-light mt-5">{s.route}</a>
+        </div>
+      ))}
+    </div>
+    {telHref && <p class="mt-14 text-lg">{s.call}: <a href={telHref} class="font-semibold underline underline-offset-4">{brief.phone}</a>{brief.email && <> · <a href={`mailto:${brief.email}`} class="font-semibold underline underline-offset-4">{brief.email}</a></>}</p>}
+  </div>
+</section>
